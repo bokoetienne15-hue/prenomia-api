@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "ASTRA AI",
+    "slug": "astra-ai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "scheme": "astraai",
+    "android": {
+      "package": "com.astraai.mobile"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.astraai.mobile"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
