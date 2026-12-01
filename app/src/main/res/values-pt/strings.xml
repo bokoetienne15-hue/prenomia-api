@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ForGIX</string>
-    <string name="welcome_title">O que queres criar?</string>
-    <string name="welcome_subtitle">Descreve a tua aplicação ou jogo. A FORGIX IA vai ajudar-te a construí-lo.</string>
-    <string name="message_hint">Descreve a tua ideia…</string>
-    <string name="sign_in_title">Cria a tua conta</string>
-    <string name="sign_in_message">Cria uma conta ou inicia sessão para começares o teu projeto. A tua mensagem será guardada.</string>
-    <string name="later">Agora não</string>
-    <string name="continue_label">Continuar</string>
+    <string name="welcome_title">O que queres criar hoje?</string>
+    <string name="welcome_subtitle">Transforma a tua ideia num projeto real. Aplicações Android, jogos e muito mais.</string>
+    <string name="suggestions_heading">Para começar</string>
+    <string name="suggestion_app">Aplicação Android</string>
+    <string name="suggestion_app_desc">Cria uma nova aplicação.</string>
+    <string name="suggestion_app_prompt">Ajuda-me a criar uma aplicação Android. Esta é a minha ideia: </string>
+    <string name="suggestion_game">Jogo</string>
+    <string name="suggestion_game_desc">Imagina o teu próximo jogo.</string>
+    <string name="suggestion_game_prompt">Ajuda-me a criar um jogo. Esta é a minha ideia: </string>
+    <string name="suggestion_code">Escrever código</string>
+    <string name="suggestion_code_desc">Constrói o teu projeto.</string>
+    <string name="suggestion_code_prompt">Ajuda-me a escrever código para este projeto: </string>
+    <string name="suggestion_fix">Corrigir projeto</string>
+    <string name="suggestion_fix_desc">Encontra e corrige erros.</string>
+    <string name="suggestion_fix_prompt">Ajuda-me a analisar e corrigir este projeto: </string>
+    <string name="message_hint">Descreve a tua ideia à FORGIX…</string>
+    <string name="sign_in_title">Contas em breve</string>
+    <string name="sign_in_message">A criação de contas e o início de sessão ainda não estão ativos. Chegarão numa próxima atualização.</string>
+    <string name="later">Fechar</string>
+    <string name="continue_label">Entendi</string>
     <string name="new_project">Novo projeto</string>
     <string name="chat_title">Nova conversa</string>
 </resources>
