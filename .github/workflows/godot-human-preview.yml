@@ -26,10 +26,10 @@ jobs:
           cd game3d/mpfb2/src
           zip -qr ../../mpfb2-extension.zip mpfb
           cd ../..
-          blender-4.5.3-linux-x64/blender --background --command extension install-file -r user_default -e mpfb2-extension.zip
+          blender --background --command extension install-file -r user_default -e mpfb2-extension.zip
       - name: Generate human, render and export FBX
         run: |
-          blender-4.5.3-linux-x64/blender --background --python game3d/tools/build_human.py
+          blender --background --python game3d/tools/build_human.py
       - name: Upload human model and real render
         uses: actions/upload-artifact@v4
         with:
