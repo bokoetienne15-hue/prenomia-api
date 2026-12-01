@@ -204,10 +204,10 @@ func _capture_preview() -> void:
 	# Screenshot réel du viewport Godot après rendu de la scène et de l'animation.
 	await get_tree().create_timer(1.5).timeout
 	var image := get_viewport().get_texture().get_image()
-	var workspace := OS.get_environment("GITHUB_WORKSPACE")
-	var output_path := workspace.path_join("game3d/rider-preview.png") if workspace != "" else "user://rider-preview.png"
+	var output_path := ProjectSettings.globalize_path("res://rider-preview.png")
 	var error := image.save_png(output_path)
 	if error != OK:
 		push_error("Impossible d'enregistrer la capture Godot : %s" % error)
+		quit(1)
 	else:
 		print("Capture Godot enregistrée : ", output_path)
