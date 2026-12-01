@@ -13,6 +13,7 @@ var torso: Node3D
 func _ready() -> void:
 	_build_stage()
 	_build_rider()
+	_capture_preview.call_deferred()
 
 func _process(delta: float) -> void:
 	clock += delta
@@ -198,3 +199,15 @@ func _box(size: Vector3) -> BoxMesh:
 	var b := BoxMesh.new()
 	b.size = size
 	return b
+
+func _capture_preview() -> void:
+	# Screenshot réel du viewport Godot après rendu de la scène et de l'animation.
+	await get_tree().create_timer(1.5).timeout
+	var image := get_viewport().get_texture().get_image()
+	var workspace := OS.get_environment("GITHUB_WORKSPACE")
+	var output_path := workspace.path_join("game3d/rider-preview.png") if workspace != "" else "user://rider-preview.png"
+	var error := image.save_png(output_path)
+	if error != OK:
+		push_error("Impossible d'enregistrer la capture Godot : %s" % error)
+	else:
+		print("Capture Godot enregistrée : ", output_path)
