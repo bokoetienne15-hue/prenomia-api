@@ -1,0 +1,30 @@
+name: Godot rider preview
+on:
+  push:
+    branches: [game/moto-3d]
+    paths:
+      - 'game3d/**'
+      - '.github/workflows/godot-rider-preview.yml'
+  workflow_dispatch:
+jobs:
+  render-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb unzip wget
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q Godot_v4.5.1-stable_linux.x86_64.zip
+          chmod +x Godot_v4.5.1-stable_linux.x86_64
+      - name: Render animated rider screenshot
+        run: |
+          xvfb-run -a ./Godot_v4.5.1-stable_linux.x86_64 --path game3d --editor --quit
+          xvfb-run -a ./Godot_v4.5.1-stable_linux.x86_64 --path game3d --quit-after 150
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-rider-preview
+          path: game3d/rider-preview.png
+          if-no-files-found: error
