@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ForGIX</string>
-    <string name="welcome_title">Que veux-tu créer aujourd'hui ?</string>
+    <string name="welcome_title">Que veux-tu créer aujourd’hui ?</string>
     <string name="welcome_subtitle">Ton idée devient un véritable projet. Applications Android, jeux et bien plus encore.</string>
     <string name="suggestions_heading">Pour commencer</string>
     <string name="suggestion_app">Application Android</string>
