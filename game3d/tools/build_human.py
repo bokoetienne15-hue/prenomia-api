@@ -1,17 +1,23 @@
-import bpy, sys, os, math
+import bpy, sys, os, math, importlib
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-MPFB_SRC = os.path.join(ROOT, "mpfb2", "src")
-sys.path.insert(0, MPFB_SRC)
 
 # Start from a clean Blender scene.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
-from mpfb.services.humanservice import HumanService
-from mpfb.services.targetservice import TargetService
-from mpfb.entities.objectproperties import HumanObjectProperties
+def dynamic_import(package_suffix, symbol):
+    for module_name in list(sys.modules):
+        if module_name.endswith(package_suffix):
+            module = importlib.import_module(module_name)
+            if hasattr(module, symbol):
+                return getattr(module, symbol)
+    raise RuntimeError("MPFB module not loaded: " + package_suffix)
+
+HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
+TargetService = dynamic_import("mpfb.services.targetservice", "TargetService")
+HumanObjectProperties = dynamic_import("mpfb.entities.objectproperties", "HumanObjectProperties")
 
 # MPFB creates a true human basemesh with facial topology, hands and feet.
 human = HumanService.create_human()
