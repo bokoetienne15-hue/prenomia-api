@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ForGIX</string>
-    <string name="welcome_title">Que veux-tu créer ?</string>
-    <string name="welcome_subtitle">Décris ton application ou ton jeu. FORGIX IA t\'aidera à le construire.</string>
-    <string name="message_hint">Décris ton idée…</string>
-    <string name="sign_in_title">Crée ton compte</string>
-    <string name="sign_in_message">Crée un compte ou connecte-toi pour commencer ton projet. Ton message sera conservé.</string>
-    <string name="later">Plus tard</string>
-    <string name="continue_label">Continuer</string>
+    <string name="welcome_title">Que veux-tu créer aujourd'hui ?</string>
+    <string name="welcome_subtitle">Ton idée devient un véritable projet. Applications Android, jeux et bien plus encore.</string>
+    <string name="suggestions_heading">Pour commencer</string>
+    <string name="suggestion_app">Application Android</string>
+    <string name="suggestion_app_desc">Crée une nouvelle application.</string>
+    <string name="suggestion_app_prompt">Aide-moi à créer une application Android. Voici mon idée : </string>
+    <string name="suggestion_game">Jeu vidéo</string>
+    <string name="suggestion_game_desc">Imagine ton prochain jeu.</string>
+    <string name="suggestion_game_prompt">Aide-moi à concevoir un jeu vidéo. Voici mon idée : </string>
+    <string name="suggestion_code">Écrire du code</string>
+    <string name="suggestion_code_desc">Construis ton projet.</string>
+    <string name="suggestion_code_prompt">Aide-moi à écrire du code pour ce projet : </string>
+    <string name="suggestion_fix">Corriger un projet</string>
+    <string name="suggestion_fix_desc">Trouve et répare les erreurs.</string>
+    <string name="suggestion_fix_prompt">Aide-moi à analyser et corriger ce projet : </string>
+    <string name="message_hint">Décris ton idée à FORGIX…</string>
+    <string name="sign_in_title">Compte bientôt disponible</string>
+    <string name="sign_in_message">La création de compte et la connexion ne sont pas encore activées. Elles arriveront dans une prochaine mise à jour.</string>
+    <string name="later">Fermer</string>
+    <string name="continue_label">Compris</string>
     <string name="new_project">Nouveau projet</string>
     <string name="chat_title">Nouvelle conversation</string>
 </resources>
