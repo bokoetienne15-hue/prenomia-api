@@ -35,7 +35,7 @@ jobs:
         with:
           name: realistic-mpfb-human
           path: |
-            game3d/human-preview.png
-            game3d/rider-human.fbx
-            game3d/rider-human.blend
+            game3d/riders-preview.png
+            game3d/rider-female.fbx
+            game3d/riders.blend
           if-no-files-found: error
