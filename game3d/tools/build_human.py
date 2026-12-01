@@ -19,9 +19,6 @@ HumanObjectProperties.set_value("gender", 0.0, entity_reference=human)   # male
 HumanObjectProperties.set_value("african", 1.0, entity_reference=human)
 HumanObjectProperties.set_value("asian", 0.0, entity_reference=human)
 HumanObjectProperties.set_value("caucasian", 0.0, entity_reference=human)
-HumanObjectProperties.set_value("age", 0.28, entity_reference=human)
-HumanObjectProperties.set_value("muscle", 0.48, entity_reference=human)
-HumanObjectProperties.set_value("weight", 0.42, entity_reference=human)
 TargetService.reapply_macro_details(human)
 
 # Apply a warm dark skin material to the complete human mesh.
@@ -32,7 +29,7 @@ bsdf = skin.node_tree.nodes.get("Principled BSDF")
 bsdf.inputs["Base Color"].default_value = (0.20, 0.085, 0.045, 1)
 bsdf.inputs["Roughness"].default_value = 0.48
 for obj in [human] + list(human.children_recursive):
-    if obj.type == "MESH" and obj.name.lower().find("basemesh") >= 0:
+    if obj.type == "MESH" and (obj == human or "basemesh" in obj.name.lower()):
         obj.data.materials.clear()
         obj.data.materials.append(skin)
 
