@@ -1,0 +1,41 @@
+name: Build realistic MPFB human
+on:
+  push:
+    branches: [game/moto-3d]
+    paths:
+      - 'game3d/tools/build_human.py'
+      - '.github/workflows/godot-human-preview.yml'
+  workflow_dispatch:
+jobs:
+  human:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 xz-utils zip
+      - name: Download Blender 4.5.3
+        run: |
+          wget -q https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz
+          tar -xf blender-4.5.3-linux-x64.tar.xz
+          echo "$PWD/blender-4.5.3-linux-x64" >> "$GITHUB_PATH"
+      - name: Install MPFB2 human generator
+        run: |
+          git clone --depth 1 https://github.com/makehumancommunity/mpfb2 game3d/mpfb2
+          cd game3d/mpfb2/src
+          zip -qr ../../mpfb2-extension.zip mpfb
+          cd ../..
+          blender-4.5.3-linux-x64/blender --background --command extension install-file -r user_default -e mpfb2-extension.zip
+      - name: Generate human, render and export FBX
+        run: |
+          blender-4.5.3-linux-x64/blender --background --python game3d/tools/build_human.py
+      - name: Upload human model and real render
+        uses: actions/upload-artifact@v4
+        with:
+          name: realistic-mpfb-human
+          path: |
+            game3d/human-preview.png
+            game3d/rider-human.fbx
+            game3d/rider-human.blend
+          if-no-files-found: error
