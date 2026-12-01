@@ -23,4 +23,10 @@
     <string name="continue_label">Got it</string>
     <string name="new_project">New project</string>
     <string name="chat_title">New conversation</string>
+    <string name="add_file">Add a file</string>
+    <string name="voice_input">Voice input</string>
+    <string name="send_message">Send message</string>
+    <string name="speech_prompt">Speak your message</string>
+    <string name="file_selected">File selected</string>
+    <string name="remove_file">Remove</string>
 </resources>
