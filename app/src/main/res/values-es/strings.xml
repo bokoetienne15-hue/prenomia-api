@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FORGIX IA</string>
+    <string name="welcome_title">¿Qué quieres crear?</string>
+    <string name="welcome_subtitle">Describe tu aplicación o juego. FORGIX IA te ayudará a construirlo.</string>
+    <string name="message_hint">Describe tu idea…</string>
+    <string name="sign_in_title">Crea tu cuenta</string>
+    <string name="sign_in_message">Crea una cuenta o inicia sesión para comenzar tu proyecto. Conservaremos tu mensaje.</string>
+    <string name="later">Ahora no</string>
+    <string name="continue_label">Continuar</string>
+    <string name="new_project">Nuevo proyecto</string>
+    <string name="chat_title">Nueva conversación</string>
+</resources>
