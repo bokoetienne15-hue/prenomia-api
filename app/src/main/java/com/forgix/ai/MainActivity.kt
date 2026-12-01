@@ -1,6 +1,7 @@
 package com.forgix.ai
 
 import android.os.Bundle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -48,6 +49,7 @@ private val Line = Color(0xFFE7E7E9)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.WHITE
         window.navigationBarColor = android.graphics.Color.WHITE
@@ -76,7 +78,7 @@ private fun ForgixApp() {
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            painter = painterResource(R.drawable.forgix_mark),
+                            painter = painterResource(R.drawable.forgix_logo),
                             contentDescription = "FORGIX IA",
                             tint = Ink,
                             modifier = Modifier.size(27.dp)
@@ -95,7 +97,7 @@ private fun ForgixApp() {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.forgix_mark),
+                        painter = painterResource(R.drawable.forgix_logo),
                         contentDescription = null,
                         tint = Ink,
                         modifier = Modifier.size(48.dp)
