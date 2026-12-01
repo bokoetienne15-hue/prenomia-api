@@ -67,6 +67,10 @@ class MainActivity : ComponentActivity() {
 private fun ForgixApp() {
     var prompt by rememberSaveable { mutableStateOf("") }
     var showAccountDialog by rememberSaveable { mutableStateOf(false) }
+    val appPrompt = stringResource(R.string.suggestion_app_prompt)
+    val gamePrompt = stringResource(R.string.suggestion_game_prompt)
+    val codePrompt = stringResource(R.string.suggestion_code_prompt)
+    val fixPrompt = stringResource(R.string.suggestion_fix_prompt)
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
@@ -146,14 +150,14 @@ private fun ForgixApp() {
                             symbol = "▣",
                             title = stringResource(R.string.suggestion_app),
                             subtitle = stringResource(R.string.suggestion_app_desc),
-                            onClick = { prompt = stringResource(R.string.suggestion_app_prompt) }
+                            onClick = { prompt = appPrompt }
                         )
                         SuggestionCard(
                             modifier = Modifier.weight(1f),
                             symbol = "⌘",
                             title = stringResource(R.string.suggestion_game),
                             subtitle = stringResource(R.string.suggestion_game_desc),
-                            onClick = { prompt = stringResource(R.string.suggestion_game_prompt) }
+                            onClick = { prompt = gamePrompt }
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -163,14 +167,14 @@ private fun ForgixApp() {
                             symbol = "</>",
                             title = stringResource(R.string.suggestion_code),
                             subtitle = stringResource(R.string.suggestion_code_desc),
-                            onClick = { prompt = stringResource(R.string.suggestion_code_prompt) }
+                            onClick = { prompt = codePrompt }
                         )
                         SuggestionCard(
                             modifier = Modifier.weight(1f),
                             symbol = "⌕",
                             title = stringResource(R.string.suggestion_fix),
                             subtitle = stringResource(R.string.suggestion_fix_desc),
-                            onClick = { prompt = stringResource(R.string.suggestion_fix_prompt) }
+                            onClick = { prompt = fixPrompt }
                         )
                     }
                     Spacer(Modifier.height(8.dp))
