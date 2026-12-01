@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FORGIX IA</string>
+    <string name="app_name">ForGIX</string>
     <string name="welcome_title">O que queres criar?</string>
     <string name="welcome_subtitle">Descreve a tua aplicação ou jogo. A FORGIX IA vai ajudar-te a construí-lo.</string>
     <string name="message_hint">Descreve a tua ideia…</string>
