@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ForGIX</string>
-    <string name="welcome_title">What would you like to create?</string>
-    <string name="welcome_subtitle">Describe your app or game. FORGIX IA will help you build it.</string>
-    <string name="message_hint">Describe your idea…</string>
-    <string name="sign_in_title">Create your account</string>
-    <string name="sign_in_message">Create an account or sign in to start building your project. Your message will be kept.</string>
-    <string name="later">Not now</string>
-    <string name="continue_label">Continue</string>
+    <string name="welcome_title">What would you like to create today?</string>
+    <string name="welcome_subtitle">Turn your idea into a real project. Android apps, games and much more.</string>
+    <string name="suggestions_heading">Get started</string>
+    <string name="suggestion_app">Android app</string>
+    <string name="suggestion_app_desc">Create a new application.</string>
+    <string name="suggestion_app_prompt">Help me create an Android app. Here is my idea: </string>
+    <string name="suggestion_game">Video game</string>
+    <string name="suggestion_game_desc">Imagine your next game.</string>
+    <string name="suggestion_game_prompt">Help me design a video game. Here is my idea: </string>
+    <string name="suggestion_code">Write code</string>
+    <string name="suggestion_code_desc">Build your project.</string>
+    <string name="suggestion_code_prompt">Help me write code for this project: </string>
+    <string name="suggestion_fix">Fix a project</string>
+    <string name="suggestion_fix_desc">Find and fix errors.</string>
+    <string name="suggestion_fix_prompt">Help me analyze and fix this project: </string>
+    <string name="message_hint">Describe your idea to FORGIX…</string>
+    <string name="sign_in_title">Accounts coming soon</string>
+    <string name="sign_in_message">Account creation and sign-in are not enabled yet. They will arrive in a future update.</string>
+    <string name="later">Close</string>
+    <string name="continue_label">Got it</string>
     <string name="new_project">New project</string>
     <string name="chat_title">New conversation</string>
 </resources>
