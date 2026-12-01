@@ -8,7 +8,10 @@
     "newArchEnabled": true,
     "scheme": "astraai",
     "android": {
-      "package": "com.astraai.mobile"
+      "package": "com.astraai.mobile",
+      "buildArchs": [
+        "arm64-v8a"
+      ]
     },
     "ios": {
       "supportsTablet": true,
