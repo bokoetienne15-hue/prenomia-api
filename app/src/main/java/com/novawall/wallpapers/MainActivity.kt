@@ -348,7 +348,7 @@ private fun PremiumPage(onBack: () -> Unit) {
         )
         Spacer(Modifier.height(14.dp))
         PlanCard(
-            title = "Premium", price = "$1.99 / mois",
+            title = "Premium", price = "\$1.99 / mois",
             features = listOf("Aucune publicité", "Téléchargements illimités", "Définition de fonds illimitée", "Accès aux fonds Premium"),
             premium = true
         )
