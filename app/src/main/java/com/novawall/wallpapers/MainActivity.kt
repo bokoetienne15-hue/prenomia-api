@@ -103,7 +103,7 @@ private fun WelcomeScreen(onStart: () -> Unit) {
                 )
             )
         ) {
-            val logoSize = minOf(maxWidth * 0.78f, 310.dp)
+            val logoSize = minOf(maxWidth * 0.78f, maxHeight * 0.32f, 310.dp)
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.radialGradient(
