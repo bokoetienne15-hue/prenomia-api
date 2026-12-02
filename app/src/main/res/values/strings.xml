@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ForGIX</string>
+    <string name="app_name">NovaWall - Fond d’écran 4K</string>
     <string name="welcome_title">What would you like to create today?</string>
     <string name="welcome_subtitle">Turn your idea into a real project. Android apps, games and much more.</string>
     <string name="suggestions_heading">Get started</string>
@@ -29,4 +29,7 @@
     <string name="speech_prompt">Speak your message</string>
     <string name="file_selected">File selected</string>
     <string name="remove_file">Remove</string>
+    <string name="welcome_tagline">Des fonds d’écran 4K qui brillent</string>
+    <string name="welcome_start">Commencer</string>
+    <string name="welcome_signature">by Etienne Melano</string>
 </resources>
