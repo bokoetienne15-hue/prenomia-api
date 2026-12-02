@@ -113,39 +113,22 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun NovaWallLaunchScreen() {
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-        Image(
-            painter = painterResource(R.drawable.novawall_logo),
-            contentDescription = "NovaWall",
-            modifier = Modifier.size(144.dp)
-        )
-    }
-}
-
-@Composable
-private fun WelcomeScreen(onStart: () -> Unit) {
-    MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Panel, primary = Accent)) {
-        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.novawall_logo), null, Modifier.fillMaxWidth(.94f).aspectRatio(1f).graphicsLayer { alpha = .12f })
-            Column(
-                Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 30.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Image(painterResource(R.drawable.novawall_logo), "NovaWall", Modifier.size(118.dp))
-                Spacer(Modifier.height(20.dp))
-                Text("NovaWall", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Spacer(Modifier.height(10.dp))
-                Text(androidx.compose.ui.res.stringResource(R.string.welcome_tagline), color = Color.White.copy(.78f), fontSize = 15.sp)
-                Spacer(Modifier.height(76.dp))
-                Box(
-                    Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(50))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF236BFF), Color(0xFF783BFA), Color(0xFFE52CA8))))
-                        .clickable(onClick = onStart),
-                    contentAlignment = Alignment.Center
-                ) { Text(androidx.compose.ui.res.stringResource(R.string.welcome_start), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White) }
-                Spacer(Modifier.height(22.dp))
-                Text(androidx.compose.ui.res.stringResource(R.string.welcome_signature), color = SoftText, fontSize = 10.sp, letterSpacing = 2.sp)
-            }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(R.drawable.novawall_logo),
+                contentDescription = "NovaWall",
+                modifier = Modifier.size(144.dp)
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "by ETIENNE MELANO",
+                color = Color.White.copy(alpha = 0.88f),
+                fontSize = 14.sp,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.1.sp
+            )
         }
     }
 }
