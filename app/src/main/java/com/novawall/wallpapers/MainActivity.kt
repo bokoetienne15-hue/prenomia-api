@@ -67,7 +67,108 @@ private val wallpapers = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { NovaWallApp() }
+        window.statusBarColor = android.graphics.Color.BLACK
+        window.navigationBarColor = android.graphics.Color.BLACK
+        setContent {
+            var showWelcome by remember {
+                mutableStateOf(!getSharedPreferences("novawall", MODE_PRIVATE).getBoolean("welcome_seen", false))
+            }
+            if (showWelcome) {
+                WelcomeScreen(onStart = {
+                    getSharedPreferences("novawall", MODE_PRIVATE).edit().putBoolean("welcome_seen", true).apply()
+                    showWelcome = false
+                })
+            } else {
+                NovaWallApp()
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun WelcomeScreen(onStart: () -> Unit) {
+    MaterialTheme(colorScheme = darkColorScheme(
+        background = Color(0xFF030208),
+        surface = Color(0xFF12091D),
+        primary = Color(0xFF8C38F5),
+        onBackground = Color.White,
+        onSurface = Color.White
+    )) {
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF080611), Color(0xFF10051C), Color(0xFF030207))
+                )
+            )
+        ) {
+            val logoSize = minOf(maxWidth * 0.78f, 310.dp)
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.radialGradient(
+                        colors = listOf(Color(0x664B35B9), Color(0x33201858), Color.Transparent),
+                        radius = maxWidth.value * 1.25f
+                    )
+                )
+            )
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 26.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(Modifier.weight(0.55f))
+                Image(
+                    painter = painterResource(R.drawable.nova_logo),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(logoSize),
+                    contentScale = ContentScale.Fit
+                )
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = "NovaWall",
+                    fontSize = 54.sp,
+                    lineHeight = 60.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    letterSpacing = (-1.8).sp
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.welcome_tagline),
+                    fontSize = 18.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFFF0B9F3),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Spacer(Modifier.weight(0.72f))
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(72.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF236BFF), Color(0xFF783BFA), Color(0xFFE52CA8))
+                            )
+                        )
+                        .clickable(onClick = onStart),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.welcome_start),
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+                Spacer(Modifier.weight(0.35f))
+                Text(
+                    text = stringResource(R.string.welcome_signature),
+                    fontSize = 14.sp,
+                    color = Color(0xFFD69BEA),
+                    letterSpacing = 0.2.sp
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+        }
     }
 }
 
