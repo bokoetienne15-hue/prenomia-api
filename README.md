@@ -1,28 +1,31 @@
-# FORGIX IA
+# NovaWall - Fond d'écran 4K
 
-FORGIX IA is a native Android application built with Kotlin and Jetpack Compose. It is designed as an AI-powered workshop for creating Android apps and Godot games.
+NovaWall est une application Android native développée en Kotlin avec Jetpack Compose. Elle permet de découvrir des fonds d'écran haute qualité, de les prévisualiser et de les appliquer à l'écran d'accueil du téléphone.
 
-## Current MVP foundation
-- Native Android app (no WebView)
-- Lightweight Compose interface
-- System-language UI resources: English (default), French, Spanish and Portuguese
-- Chat-first onboarding; account creation is requested when the user sends their first prompt
-- Gemini integration is planned through a secure backend (API keys must never be embedded in the app)
-- GitHub Actions builds a debug APK and an unsigned release AAB
+## Première version
+- Interface sombre moderne adaptée au mobile
+- Galerie de fonds d'écran avec catégories et recherche
+- Aperçu plein écran
+- Application d'un fond d'écran sur l'écran d'accueil
+- Images chargées à la demande avec Coil
+- Compilation APK debug via GitHub Actions
 
-## Build
-Requires JDK 17 and Gradle 8.9.
+## Technologies
+- Kotlin
+- Android SDK 35 / minimum Android 7.0 (API 24)
+- Jetpack Compose et Material 3
+- Coil pour le chargement des images
+- JDK 17 / Gradle 8.9
 
+## Compilation
 ```bash
 gradle assembleDebug
-gradle bundleRelease
 ```
 
-Debug APK: `app/build/outputs/apk/debug/app-debug.apk`  
-Release AAB: `app/build/outputs/bundle/release/app-release.aab`
+APK debug : `app/build/outputs/apk/debug/app-debug.apk`
 
-The release AAB produced by CI is not Play Store signed. Configure secure signing secrets before publishing.
-
-## Project identity
-Application name: **FORGIX IA**  
-Package: `com.forgix.ai`
+## Identité
+- Nom : **NovaWall - Fond d'écran 4K**
+- Nom affiché : **NovaWall**
+- Package : `com.novawall.wallpapers`
+- Branche de développement : `feature/novawall-android`
