@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Forgix" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.Forgix" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#8B45F5</item>
-        <item name="android:statusBarColor">#030208</item>
-        <item name="android:navigationBarColor">#030208</item>
-        <item name="android:windowBackground">#030208</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">@drawable/launch_screen</item>
         <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
-    <style name="Theme.Forgix.App" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.Forgix.App" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#8B45F5</item>
-        <item name="android:statusBarColor">#030208</item>
-        <item name="android:navigationBarColor">#030208</item>
-        <item name="android:windowBackground">#030208</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">@drawable/launch_screen</item>
         <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
