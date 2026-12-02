@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NovaWall - Fonds d’écran 4K</string>
+    <string name="app_name">NovaWall</string>
     <string name="welcome_title">Que veux-tu créer aujourd’hui ?</string>
     <string name="welcome_subtitle">Ton idée devient un véritable projet. Applications Android, jeux et bien plus encore.</string>
     <string name="suggestions_heading">Pour commencer</string>
@@ -16,7 +16,7 @@
     <string name="suggestion_fix">Corriger un projet</string>
     <string name="suggestion_fix_desc">Trouve et répare les erreurs.</string>
     <string name="suggestion_fix_prompt">Aide-moi à analyser et corriger ce projet : </string>
-    <string name="message_hint">Décris ton idée à FORGIX…</string>
+    <string name="message_hint">Décris ton idée à NovaWall…</string>
     <string name="sign_in_title">Compte bientôt disponible</string>
     <string name="sign_in_message">La création de compte et la connexion ne sont pas encore activées. Elles arriveront dans une prochaine mise à jour.</string>
     <string name="later">Fermer</string>
@@ -29,4 +29,7 @@
     <string name="speech_prompt">Dicte ton message</string>
     <string name="file_selected">Fichier sélectionné</string>
     <string name="remove_file">Retirer</string>
-    <string name="welcome_tagline">Des fonds d’écran 4K qui brillent</string>\n    <string name="welcome_start">Commencer</string>\n    <string name="welcome_signature">ETIENNE BOKO</string>\n</resources>
+    <string name="welcome_tagline">Des fonds d’écran 4K qui brillent</string>
+    <string name="welcome_start">Commencer</string>
+    <string name="welcome_signature">ETIENNE BOKO</string>
+</resources>
