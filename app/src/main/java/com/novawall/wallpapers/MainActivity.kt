@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -94,13 +96,11 @@ private fun NovaWallApp() {
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
                     Spacer(Modifier.height(24.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
-                                .background(Brush.linearGradient(listOf(Accent, Color(0xFF40D9D0)))),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Wallpaper, contentDescription = null, tint = Color.White)
-                        }
+                        Image(
+                            painter = painterResource(R.drawable.novawall_logo),
+                            contentDescription = "Logo officiel NovaWall",
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                        )
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("NovaWall", fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
