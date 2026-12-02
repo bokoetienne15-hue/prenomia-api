@@ -183,6 +183,11 @@ private fun NovaWallApp() {
                     onRelated = { selected = it },
                     downloadsToday = downloadsToday,
                     onDownload = {
+                        val dayAtTap = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                        if (prefs.getString("download_day", "") != dayAtTap) {
+                            downloadsToday = 0
+                            prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", 0).apply()
+                        }
                         if (downloadsToday >= 5) {
                             Toast.makeText(context, "Limite gratuite atteinte : 5 téléchargements par jour.", Toast.LENGTH_LONG).show()
                             false
@@ -199,7 +204,7 @@ private fun NovaWallApp() {
                             }
                             if (result.isSuccess) {
                                 downloadsToday += 1
-                                prefs.edit().putString("download_day", todayKey).putInt("downloads_today", downloadsToday).apply()
+                                prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", downloadsToday).apply()
                                 Toast.makeText(context, "Téléchargement lancé ($downloadsToday/5).", Toast.LENGTH_SHORT).show()
                                 true
                             } else {
