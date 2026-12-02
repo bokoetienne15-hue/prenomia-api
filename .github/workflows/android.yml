@@ -30,7 +30,7 @@ jobs:
           mkdir -p app/src/main/res/drawable-nodpi
           base64 --ignore-garbage --decode app/src/main/assets/novawall-logo.jpg.b64 > app/src/main/res/drawable-nodpi/nova_logo.jpg || true
           test -s app/src/main/res/drawable-nodpi/nova_logo.jpg
-          printf '\\377\\330' >> app/src/main/res/drawable-nodpi/nova_logo.jpg
+          printf '\377\331' >> app/src/main/res/drawable-nodpi/nova_logo.jpg
           file app/src/main/res/drawable-nodpi/nova_logo.jpg
       - name: Build installable debug APK and release AAB
         run: gradle --no-daemon assembleDebug bundleRelease
