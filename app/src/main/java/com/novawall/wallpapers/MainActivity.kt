@@ -1,5 +1,6 @@
 package com.novawall.wallpapers
 
+import android.app.Activity
 import android.app.DownloadManager
 import android.app.WallpaperManager
 import android.net.Uri
@@ -49,6 +50,13 @@ import androidx.compose.ui.semantics.semantics
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +73,9 @@ private val Accent = Color(0xFF8877FF)
 private val SoftText = Color(0xFF9CA3B5)
 private val Pink = Color(0xFFE34BD0)
 
+private const val TEST_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
+private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
+
 data class WallpaperItem(
     val title: String,
     val category: String,
@@ -75,16 +86,16 @@ data class WallpaperItem(
 private fun highResolutionUrl(url: String, width: Int = 3840): String = url.substringBefore("?") + "?auto=format&fit=max&w=$width&q=100"
 
 private val wallpapers = listOf(
-    WallpaperItem("Forêt émeraude", "Nature", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=90"),
-    WallpaperItem("Supercar nocturne", "Luxe", "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&q=90"),
-    WallpaperItem("Ville futuriste", "Gaming", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=90"),
-    WallpaperItem("Voie lactée", "Espace", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=90"),
-    WallpaperItem("Lion majestueux", "Nature", "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=900&q=90"),
-    WallpaperItem("Anime néon", "Anime", "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=900&q=90"),
-    WallpaperItem("Océan bleu", "Nature", "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900&q=90"),
-    WallpaperItem("Galaxy violet", "AMOLED", "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=900&q=90"),
-    WallpaperItem("Ciel romantique", "Amour", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=90"),
-    WallpaperItem("Football", "Football", "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=900&q=90")
+    WallpaperItem("Forêt émeraude", "Nature", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=90", premium = false),
+    WallpaperItem("Supercar nocturne", "Luxe", "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&q=90", premium = true),
+    WallpaperItem("Ville futuriste", "Gaming", "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=90", premium = false),
+    WallpaperItem("Voie lactée", "Espace", "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=90", premium = true),
+    WallpaperItem("Lion majestueux", "Nature", "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=900&q=90", premium = false),
+    WallpaperItem("Anime néon", "Anime", "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=900&q=90", premium = true),
+    WallpaperItem("Océan bleu", "Nature", "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900&q=90", premium = false),
+    WallpaperItem("Galaxy violet", "AMOLED", "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=900&q=90", premium = true),
+    WallpaperItem("Ciel romantique", "Amour", "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=90", premium = false),
+    WallpaperItem("Football", "Football", "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=900&q=90", premium = true)
 )
 
 class MainActivity : ComponentActivity() {
@@ -146,9 +157,75 @@ private fun NovaWallApp() {
             addAll(prefs.getStringSet("favorites", emptySet())?.toList() ?: emptyList())
         }
     }
-    val todayKey = remember { SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) }
-    var downloadsToday by remember {
-        mutableIntStateOf(if (prefs.getString("download_day", "") == todayKey) prefs.getInt("downloads_today", 0) else 0)
+    val activity = context as? Activity
+    var interstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
+    var rewardedAd by remember { mutableStateOf<RewardedAd?>(null) }
+    var pendingInterstitial by remember { mutableStateOf(false) }
+    var showingInterstitial by remember { mutableStateOf(false) }
+    val isPremiumSubscriber = false // À connecter à Google Play Billing plus tard.
+
+    fun loadInterstitial() {
+        InterstitialAd.load(context, TEST_INTERSTITIAL_AD_UNIT_ID, AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) { interstitialAd = ad }
+                override fun onAdFailedToLoad(error: LoadAdError) { interstitialAd = null }
+            })
+    }
+    fun loadRewarded() {
+        RewardedAd.load(context, TEST_REWARDED_AD_UNIT_ID, AdRequest.Builder().build(),
+            object : RewardedAdLoadCallback() {
+                override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
+                override fun onAdFailedToLoad(error: LoadAdError) { rewardedAd = null }
+            })
+    }
+    fun requestPremiumAction(action: () -> Unit) {
+        if (isPremiumSubscriber) { action(); return }
+        val ad = rewardedAd
+        if (ad == null || activity == null) {
+            Toast.makeText(context, "Vidéo récompensée indisponible. Réessaie dans un instant.", Toast.LENGTH_LONG).show()
+            loadRewarded()
+            return
+        }
+        rewardedAd = null
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() { loadRewarded() }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                Toast.makeText(context, "Impossible de lancer la vidéo. Réessaie.", Toast.LENGTH_SHORT).show()
+                loadRewarded()
+            }
+        }
+        ad.show(activity) { action() } // Le SDK confirme la récompense avant l'action Premium.
+    }
+    fun recordFreeWallpaperAction(wallpaper: WallpaperItem) {
+        if (isPremiumSubscriber || wallpaper.premium) return
+        val seen = prefs.getStringSet("free_wallpaper_actions", emptySet())?.toMutableSet() ?: mutableSetOf()
+        seen.add(wallpaper.imageUrl)
+        prefs.edit().putStringSet("free_wallpaper_actions", seen).apply()
+        if (seen.size >= 3) pendingInterstitial = true
+    }
+    LaunchedEffect(Unit) {
+        loadInterstitial()
+        loadRewarded()
+    }
+    LaunchedEffect(pendingInterstitial, interstitialAd, showingInterstitial) {
+        val ad = interstitialAd
+        if (pendingInterstitial && ad != null && !showingInterstitial && activity != null) {
+            interstitialAd = null
+            showingInterstitial = true
+            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                override fun onAdDismissedFullScreenContent() {
+                    showingInterstitial = false
+                    pendingInterstitial = false
+                    prefs.edit().remove("free_wallpaper_actions").apply()
+                    loadInterstitial()
+                }
+                override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                    showingInterstitial = false
+                    loadInterstitial()
+                }
+            }
+            ad.show(activity)
+        }
     }
     fun saveFavorites() {
         prefs.edit().putStringSet("favorites", favorites.toSet()).apply()
@@ -175,38 +252,28 @@ private fun NovaWallApp() {
                             saveFavorites()
                         },
                         onRelated = { selected = it },
-                        downloadsToday = downloadsToday,
                         onDownload = {
-                            val dayAtTap = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
-                            if (prefs.getString("download_day", "") != dayAtTap) {
-                                downloadsToday = 0
-                                prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", 0).apply()
+                            val result = runCatching {
+                                val fileName = "NovaWall_${current.category}_${System.currentTimeMillis()}.jpg".replace(Regex("[^A-Za-z0-9_.-]"), "_")
+                                val request = DownloadManager.Request(Uri.parse(highResolutionUrl(current.imageUrl, 1600)))
+                                    .setTitle("Téléchargement NovaWall")
+                                    .setDescription(current.title)
+                                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "NovaWall/$fileName")
+                                val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
+                                manager.enqueue(request)
                             }
-                            if (downloadsToday >= 5) {
-                                Toast.makeText(context, "Limite gratuite atteinte : 5 téléchargements par jour.", Toast.LENGTH_LONG).show()
-                                false
+                            if (result.isSuccess) {
+                                Toast.makeText(context, "Téléchargement lancé.", Toast.LENGTH_SHORT).show()
+                                true
                             } else {
-                                val result = runCatching {
-                                    val fileName = "NovaWall_${current.category}_${System.currentTimeMillis()}.jpg".replace(Regex("[^A-Za-z0-9_.-]"), "_")
-                                    val request = DownloadManager.Request(Uri.parse(highResolutionUrl(current.imageUrl, 1600)))
-                                        .setTitle("Téléchargement NovaWall")
-                                        .setDescription(current.title)
-                                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                                        .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "NovaWall/$fileName")
-                                    val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
-                                    manager.enqueue(request)
-                                }
-                                if (result.isSuccess) {
-                                    downloadsToday += 1
-                                    prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", downloadsToday).apply()
-                                    Toast.makeText(context, "Téléchargement lancé ($downloadsToday/5).", Toast.LENGTH_SHORT).show()
-                                    true
-                                } else {
-                                    Toast.makeText(context, "Téléchargement impossible. Réessaie.", Toast.LENGTH_LONG).show()
-                                    false
-                                }
+                                Toast.makeText(context, "Téléchargement impossible. Réessaie.", Toast.LENGTH_LONG).show()
+                                false
                             }
                         },
+                        onFreeAction = { recordFreeWallpaperAction(it) },
+                        isPremiumSubscriber = isPremiumSubscriber,
+                        onRequestPremiumAction = { action -> requestPremiumAction(action) },
                         onBack = { selected = null }
                     )
                 } else {
@@ -403,9 +470,9 @@ private fun PremiumPage(onUnlock: () -> Unit, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(12.dp))
             PremiumCompareRow("Publicités", "Avec publicités", "Sans publicité", false)
-            PremiumCompareRow("Téléchargements", "5 par jour", "Illimités", true)
-            PremiumCompareRow("Fonds d’écran", "Sélection gratuite", "Tous les fonds", true)
-            PremiumCompareRow("Définir un fond", "Illimité", "Illimité", true)
+            PremiumCompareRow("Téléchargements", "Illimités sur les fonds gratuits", "Illimités sur tous les fonds", true)
+            PremiumCompareRow("Fonds d’écran", "Sélection gratuite + vidéo", "Tous les fonds", true)
+            PremiumCompareRow("Définir un fond", "Gratuit + vidéo sur Premium", "Illimité", true)
             Spacer(Modifier.height(17.dp))
             Text("Premium", color = Color(0xFFFFD76B), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Text("1,99 $ / mois", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -560,8 +627,10 @@ private fun WallpaperDetail(
     isFavorite: Boolean,
     onFavorite: () -> Unit,
     onRelated: (WallpaperItem) -> Unit,
-    downloadsToday: Int,
     onDownload: () -> Boolean,
+    onFreeAction: (WallpaperItem) -> Unit,
+    isPremiumSubscriber: Boolean,
+    onRequestPremiumAction: (() -> Unit) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -591,21 +660,26 @@ private fun WallpaperDetail(
         ) {
             Button(
                 onClick = {
-                    if (!applying) {
-                        applying = true
-                        scope.launch {
-                            val result = runCatching {
-                                withContext(Dispatchers.IO) {
-                                    val bitmap = URL(highResolutionUrl(wallpaper.imageUrl)).openStream()
-                                        .use { android.graphics.BitmapFactory.decodeStream(it) }
-                                    requireNotNull(bitmap) { "Image impossible à charger" }
-                                    WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                    val applyWallpaper = {
+                        if (!applying) {
+                            applying = true
+                            scope.launch {
+                                val result = runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        val bitmap = URL(highResolutionUrl(wallpaper.imageUrl)).openStream()
+                                            .use { android.graphics.BitmapFactory.decodeStream(it) }
+                                        requireNotNull(bitmap) { "Image impossible à charger" }
+                                        WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                                    }
                                 }
+                                applying = false
+                                Toast.makeText(context, if (result.isSuccess) "Fond d’écran appliqué !" else "Impossible d’appliquer ce fond d’écran.", Toast.LENGTH_LONG).show()
+                                if (result.isSuccess && !wallpaper.premium) onFreeAction(wallpaper)
                             }
-                            applying = false
-                            Toast.makeText(context, if (result.isSuccess) "Fond d’écran appliqué !" else "Impossible d’appliquer ce fond d’écran.", Toast.LENGTH_LONG).show()
                         }
                     }
+                    if (wallpaper.premium && !isPremiumSubscriber) onRequestPremiumAction(applyWallpaper)
+                    else applyWallpaper()
                 },
                 enabled = !applying,
                 modifier = Modifier.weight(1.2f).height(45.dp),
@@ -617,7 +691,13 @@ private fun WallpaperDetail(
                 else Text("Définir comme fond", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
             }
             OutlinedButton(
-                onClick = { onDownload() },
+                onClick = {
+                    val downloadWallpaper = {
+                        if (onDownload() && !wallpaper.premium) onFreeAction(wallpaper)
+                    }
+                    if (wallpaper.premium && !isPremiumSubscriber) onRequestPremiumAction(downloadWallpaper)
+                    else downloadWallpaper()
+                },
                 modifier = Modifier.weight(1f).height(45.dp),
                 shape = RoundedCornerShape(13.dp),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 5.dp),
@@ -625,7 +705,7 @@ private fun WallpaperDetail(
             ) {
                 Icon(Icons.Default.Download, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Télécharger $downloadsToday/5", fontSize = 11.sp, maxLines = 1)
+                Text("Télécharger", fontSize = 11.sp, maxLines = 1)
             }
         }
         Text(
