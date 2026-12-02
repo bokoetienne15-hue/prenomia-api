@@ -25,6 +25,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Restore exact NovaWall logo
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          base64 --decode app/src/main/assets/novawall-logo.jpg.b64 > app/src/main/res/drawable-nodpi/nova_logo.jpg
+          file app/src/main/res/drawable-nodpi/nova_logo.jpg
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload APK
