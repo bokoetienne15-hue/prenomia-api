@@ -33,7 +33,17 @@ jobs:
           printf '\377\331' >> app/src/main/res/drawable-nodpi/nova_logo.jpg
           file app/src/main/res/drawable-nodpi/nova_logo.jpg
       - name: Build installable debug APK and release AAB
-        run: gradle --no-daemon assembleDebug bundleRelease
+        run: |
+          for attempt in 1 2 3; do
+            if gradle --no-daemon assembleDebug bundleRelease; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build attempt $attempt failed; retrying in 20 seconds..."
+              sleep 20
+            fi
+          done
+          exit 1
       - name: Prepare APK and AAB package
         run: |
           mkdir -p release
