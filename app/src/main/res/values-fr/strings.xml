@@ -29,4 +29,4 @@
     <string name="speech_prompt">Dicte ton message</string>
     <string name="file_selected">Fichier sélectionné</string>
     <string name="remove_file">Retirer</string>
-</resources>
+    <string name="welcome_tagline">Des fonds d’écran 4K qui brillent</string>\n    <string name="welcome_start">Commencer</string>\n    <string name="welcome_signature">ETIENNE BOKO</string>\n</resources>
