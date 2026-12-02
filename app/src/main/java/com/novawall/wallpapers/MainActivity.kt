@@ -1,6 +1,7 @@
 package com.novawall.wallpapers
 
 import android.app.Activity
+import android.content.Intent
 import android.app.DownloadManager
 import android.app.WallpaperManager
 import android.net.Uri
@@ -23,6 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -37,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -360,6 +365,7 @@ private fun NovaWallApp() {
                             ProfilePage(
                                 favoriteCount = favorites.size,
                                 onFavorites = { tab = "Favoris" },
+                                onPremium = { tab = "Premium" },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -455,27 +461,37 @@ private fun PremiumPage(onUnlock: () -> Unit, modifier: Modifier = Modifier) {
         modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Passe à NovaWall Premium", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Color.White)
-        Spacer(Modifier.height(6.dp))
-        Text("Plus de liberté, plus de beaux fonds, sans publicité.", color = SoftText, fontSize = 12.sp)
+        Text("Choisis ton expérience", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Color.White)
+        Spacer(Modifier.height(5.dp))
+        Text("Compare l’accès gratuit et NovaWall Premium.", color = SoftText, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
+        // Une seule carte regroupe toute la comparaison et l'unique abonnement.
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF1B2851), Color(0xFF211A38), Panel)))
-                .padding(18.dp)
+                .padding(17.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("GRATUIT", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, modifier = Modifier.weight(1f))
-                Text("PREMIUM", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFFFFD76B))
+                Text("COMPARATIF", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("GRATUIT", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("PREMIUM", color = Color(0xFFFFD76B), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             }
-            Spacer(Modifier.height(12.dp))
-            PremiumCompareRow("Publicités", "Avec publicités", "Sans publicité", false)
-            PremiumCompareRow("Téléchargements", "Illimités sur les fonds gratuits", "Illimités sur tous les fonds", true)
-            PremiumCompareRow("Fonds d’écran", "Sélection gratuite + vidéo", "Tous les fonds", true)
-            PremiumCompareRow("Définir un fond", "Gratuit + vidéo sur Premium", "Illimité", true)
-            Spacer(Modifier.height(17.dp))
-            Text("Premium", color = Color(0xFFFFD76B), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-            Text("1,99 $ / mois", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Divider(color = Color.White.copy(alpha = 0.16f), modifier = Modifier.padding(top = 10.dp))
+            PremiumCompareRow("Publicités", "Avec pubs", "Sans pubs")
+            PremiumCompareRow("Fonds", "Sélection gratuite", "Tous les fonds")
+            PremiumCompareRow("Téléchargements", "Fonds gratuits", "Tous les fonds")
+            PremiumCompareRow("Définir un fond", "Accès gratuit + vidéo", "Accès direct")
+            Spacer(Modifier.height(15.dp))
+            Divider(color = Color.White.copy(alpha = 0.16f))
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("NovaWall Premium", color = Color(0xFFFFD76B), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Un seul abonnement. Tous les avantages.", color = SoftText, fontSize = 10.sp)
+                }
+                Text("1,99 $", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Text("par mois", color = SoftText, fontSize = 11.sp, modifier = Modifier.align(Alignment.End))
             Spacer(Modifier.height(14.dp))
             Button(
                 onClick = onUnlock,
@@ -487,92 +503,149 @@ private fun PremiumPage(onUnlock: () -> Unit, modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(8.dp))
                 Text("Passer en Premium", fontWeight = FontWeight.Bold)
             }
-            Text("Paiement sécurisé via Google Play (disponibilité prochaine).", color = SoftText, fontSize = 10.sp, modifier = Modifier.padding(top = 9.dp))
+            Text(
+                "Les achats Google Play seront activés dans une prochaine mise à jour.",
+                color = SoftText, fontSize = 10.sp,
+                modifier = Modifier.padding(top = 9.dp).align(Alignment.CenterHorizontally)
+            )
         }
     }
 }
 
 @Composable
-private fun PremiumCompareRow(label: String, free: String, premium: String, premiumIncluded: Boolean) {
+private fun PremiumCompareRow(label: String, free: String, premium: String) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 9.dp),
+        Modifier.fillMaxWidth().padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Text(free, color = SoftText, fontSize = 10.sp)
-        }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("✓", color = Color(0xFF8BE0B0), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                Spacer(Modifier.width(4.dp))
-                Text(premium, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            }
-            if (premiumIncluded) Text("Inclus", color = Color(0xFF8BE0B0), fontSize = 9.sp)
-        }
+        Text(label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(free, color = SoftText, fontSize = 10.sp, modifier = Modifier.weight(1f))
+        Text(premium, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
     }
-    Divider(color = Color.White.copy(alpha = 0.10f))
+    Divider(color = Color.White.copy(alpha = 0.08f))
 }
 
 @Composable
-private fun PlanCard(title: String, price: String, features: List<String>, premium: Boolean) {
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(if (premium) Brush.horizontalGradient(listOf(Color(0xFF182D62), Color(0xFF39205E))) else Brush.horizontalGradient(listOf(Panel, Panel)))
-            .padding(17.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, modifier = Modifier.weight(1f))
-            if (premium) Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFD76B), modifier = Modifier.size(25.dp))
-        }
-        Spacer(Modifier.height(5.dp))
-        Text(price, color = if (premium) Color(0xFFFFD76B) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
-        features.forEach { feature ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
-                Text("✓", color = if (premium) Color(0xFF8BE0B0) else Accent, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(9.dp))
-                Text(feature, color = Color.White, fontSize = 13.sp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfilePage(favoriteCount: Int, onFavorites: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(18.dp)) {
-        Text("Mon profil", fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("Tes préférences et ton expérience NovaWall", color = SoftText, fontSize = 12.sp)
+private fun ProfilePage(
+    favoriteCount: Int,
+    onFavorites: () -> Unit,
+    onPremium: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showAbout by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Text("Mon espace", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text("Ton expérience NovaWall, directement sur cet appareil.", color = SoftText, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(17.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF202E59), Color(0xFF34204D))))
+                .padding(17.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(painterResource(R.drawable.novawall_logo), null, Modifier.size(58.dp))
-            Spacer(Modifier.width(13.dp))
-            Column {
-                Text("Utilisateur NovaWall", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Sans compte • Formule Gratuit", color = SoftText, fontSize = 12.sp)
+            Image(painterResource(R.drawable.novawall_logo), "NovaWall", Modifier.size(58.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text("NovaWall", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Text("Profil local • Sans compte", color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.Person, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(25.dp))
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Panel).padding(14.dp)
+            ) {
+                Icon(Icons.Default.FavoriteBorder, null, tint = Pink, modifier = Modifier.size(21.dp))
+                Spacer(Modifier.height(8.dp))
+                Text("$favoriteCount", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                Text("Favoris enregistrés", color = SoftText, fontSize = 10.sp)
+            }
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Panel).padding(14.dp)
+            ) {
+                Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFD76B), modifier = Modifier.size(21.dp))
+                Spacer(Modifier.height(8.dp))
+                Text("Gratuit", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text("Formule actuelle", color = SoftText, fontSize = 10.sp)
             }
         }
-        Spacer(Modifier.height(13.dp))
-        ProfileRow("Mes favoris", "$favoriteCount fond(s) enregistré(s)", onFavorites)
-        ProfileRow("Formule actuelle", "Gratuit • Publicités activées", {})
-        ProfileRow("Paramètres", "Préférences de l’application", {})
-        ProfileRow("À propos de NovaWall", "Version 1.0.0", {})
+        Spacer(Modifier.height(22.dp))
+        Text("MA BIBLIOTHÈQUE", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        ProfileActionRow(
+            icon = Icons.Default.FavoriteBorder,
+            title = "Mes favoris",
+            subtitle = "Retrouver les fonds que tu as enregistrés",
+            onClick = onFavorites
+        )
+        Spacer(Modifier.height(15.dp))
+        Text("NOVA WALL", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        ProfileActionRow(
+            icon = Icons.Default.WorkspacePremium,
+            title = "Découvrir Premium",
+            subtitle = "Tous les fonds, sans publicité • 1,99 $/mois",
+            onClick = onPremium
+        )
+        ProfileActionRow(
+            icon = Icons.Default.Share,
+            title = "Partager NovaWall",
+            subtitle = "Faire découvrir l’application",
+            onClick = {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "Découvre NovaWall, tes fonds d’écran préférés réunis au même endroit !")
+                }
+                context.startActivity(Intent.createChooser(intent, "Partager NovaWall"))
+            }
+        )
+        ProfileActionRow(
+            icon = Icons.Default.Info,
+            title = "À propos de NovaWall",
+            subtitle = "Version 1.0.0 • Application sans compte",
+            onClick = { showAbout = true }
+        )
         Spacer(Modifier.weight(1f))
-        Text("NovaWall • Des fonds d’écran à ton image", color = SoftText, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Text(
+            "NovaWall • Des fonds d’écran à ton image",
+            color = SoftText, fontSize = 10.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+    }
+    if (showAbout) {
+        AlertDialog(
+            onDismissRequest = { showAbout = false },
+            title = { Text("À propos de NovaWall") },
+            text = { Text("NovaWall te permet de découvrir, enregistrer, télécharger et appliquer des fonds d’écran. Aucun compte n’est nécessaire.\n\nVersion 1.0.0") },
+            confirmButton = {
+                TextButton(onClick = { showAbout = false }) { Text("Fermer") }
+            },
+            containerColor = Panel,
+            titleContentColor = Color.White,
+            textContentColor = SoftText
+        )
     }
 }
 
 @Composable
-private fun ProfileRow(title: String, subtitle: String, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(15.dp))
-            .background(Panel).clickable(onClick = onClick).padding(horizontal = 15.dp, vertical = 13.dp)
+private fun ProfileActionRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 7.dp).clip(RoundedCornerShape(16.dp))
+            .background(Panel).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-        Text(subtitle, color = SoftText, fontSize = 11.sp)
+        Icon(icon, null, tint = Accent, modifier = Modifier.size(23.dp))
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, color = SoftText, fontSize = 10.sp)
+        }
+        Icon(Icons.Default.ChevronRight, null, tint = SoftText, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -637,7 +710,7 @@ private fun WallpaperDetail(
     val scope = rememberCoroutineScope()
     var applying by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Night)) {
-        Box(Modifier.fillMaxWidth().height(250.dp)) {
+        Box(Modifier.fillMaxWidth().height(270.dp)) {
             AsyncImage(
                 model = ImageRequest.Builder(context).data(highResolutionUrl(wallpaper.imageUrl, 1400))
                     .crossfade(true).build(),
