@@ -92,8 +92,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
-        com.google.android.gms.ads.MobileAds.initialize(this) {}
         setContent {
+            // Laisser Android afficher le premier écran avant de démarrer le SDK publicitaire.
+            LaunchedEffect(Unit) {
+                androidx.compose.runtime.withFrameNanos { }
+                com.google.android.gms.ads.MobileAds.initialize(this@MainActivity) {}
+            }
             var showWelcome by remember {
                 mutableStateOf(!getSharedPreferences("novawall", MODE_PRIVATE).getBoolean("welcome_seen", false))
             }
