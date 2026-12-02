@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "FORGIX-IA"
+rootProject.name = "NovaWall"
 include(":app")
