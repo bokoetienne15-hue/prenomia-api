@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NovaWall - Fond d’écran 4K</string>
+    <string name="app_name">NovaWall</string>
     <string name="welcome_title">What would you like to create today?</string>
     <string name="welcome_subtitle">Turn your idea into a real project. Android apps, games and much more.</string>
     <string name="suggestions_heading">Get started</string>
@@ -16,7 +16,7 @@
     <string name="suggestion_fix">Fix a project</string>
     <string name="suggestion_fix_desc">Find and fix errors.</string>
     <string name="suggestion_fix_prompt">Help me analyze and fix this project: </string>
-    <string name="message_hint">Describe your idea to FORGIX…</string>
+    <string name="message_hint">Describe your idea to NovaWall…</string>
     <string name="sign_in_title">Accounts coming soon</string>
     <string name="sign_in_message">Account creation and sign-in are not enabled yet. They will arrive in a future update.</string>
     <string name="later">Close</string>
