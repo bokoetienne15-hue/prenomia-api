@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -249,7 +251,9 @@ private fun NovaWallApp() {
                     val current = selected!!
                     WallpaperDetail(
                         wallpaper = current,
-                        related = wallpapers.filter { it.category == current.category && it.imageUrl != current.imageUrl },
+                        related = if (tab == "Favoris") emptyList() else wallpapers.filter {
+                            it.category == current.category && it.imageUrl != current.imageUrl
+                        },
                         isFavorite = favorites.contains(current.imageUrl),
                         onFavorite = {
                             if (favorites.contains(current.imageUrl)) favorites.remove(current.imageUrl)
@@ -257,6 +261,11 @@ private fun NovaWallApp() {
                             saveFavorites()
                         },
                         onRelated = { selected = it },
+                        onToggleFavorite = {
+                            if (favorites.contains(current.imageUrl)) favorites.remove(current.imageUrl)
+                            else favorites.add(current.imageUrl)
+                            saveFavorites()
+                        },
                         onDownload = {
                             val result = runCatching {
                                 val fileName = "NovaWall_${current.category}_${System.currentTimeMillis()}.jpg".replace(Regex("[^A-Za-z0-9_.-]"), "_")
@@ -343,7 +352,12 @@ private fun NovaWallApp() {
                                 items = homeWallpapers,
                                 isFavorite = { favorites.contains(it.imageUrl) },
                                 onOpen = { selected = it },
-                                showFavoriteHeart = false,
+                                onToggleFavorite = { item ->
+                                    if (favorites.contains(item.imageUrl)) favorites.remove(item.imageUrl)
+                                    else favorites.add(item.imageUrl)
+                                    saveFavorites()
+                                },
+                                showFavoriteHeart = true,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -356,6 +370,11 @@ private fun NovaWallApp() {
                                 items = favoriteWallpapers,
                                 isFavorite = { true },
                                 onOpen = { selected = it },
+                                onToggleFavorite = { item ->
+                                    if (favorites.contains(item.imageUrl)) favorites.remove(item.imageUrl)
+                                    else favorites.add(item.imageUrl)
+                                    saveFavorites()
+                                },
                                 showFavoriteHeart = true,
                                 modifier = Modifier.weight(1f),
                                 emptyMessage = "Tu n’as pas encore ajouté de favoris"
@@ -395,6 +414,7 @@ private fun WallpaperGrid(
     items: List<WallpaperItem>,
     isFavorite: (WallpaperItem) -> Boolean,
     onOpen: (WallpaperItem) -> Unit,
+    onToggleFavorite: (WallpaperItem) -> Unit,
     showFavoriteHeart: Boolean,
     modifier: Modifier = Modifier,
     emptyMessage: String = "Aucun fond trouvé"
@@ -425,16 +445,21 @@ private fun WallpaperGrid(
                         error = painterResource(R.drawable.novawall_logo),
                         placeholder = painterResource(R.drawable.novawall_logo)
                     )
-                    if (showFavoriteHeart) {
+                    IconButton(
+                        onClick = { onToggleFavorite(wallpaper) },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(7.dp).size(36.dp)
+                            .background(Color(0x990A0B12), CircleShape)
+                    ) {
                         Icon(
-                            Icons.Default.Favorite, contentDescription = "Dans les favoris",
-                            tint = Pink,
-                            modifier = Modifier.align(Alignment.TopEnd).padding(9.dp)
-                                .size(28.dp).background(Color(0x990A0B12), CircleShape).padding(5.dp)
+                            if (isFavorite(wallpaper)) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = if (isFavorite(wallpaper)) "Retirer des favoris" else "Ajouter aux favoris",
+                            tint = if (isFavorite(wallpaper)) Pink else Color.White,
+                            modifier = Modifier.size(21.dp)
                         )
-                    } else if (wallpaper.premium) {
+                    }
+                    if (wallpaper.premium) {
                         Column(
-                            Modifier.align(Alignment.TopEnd).padding(7.dp).clip(RoundedCornerShape(11.dp))
+                            Modifier.align(Alignment.TopStart).padding(7.dp).clip(RoundedCornerShape(11.dp))
                                 .background(Color(0xCC17131C)).padding(horizontal = 6.dp, vertical = 3.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -534,7 +559,10 @@ private fun ProfilePage(
 ) {
     var showAbout by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 16.dp)
+    ) {
         Text("Mon espace", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
         Text("Ton expérience NovaWall, directement sur cet appareil.", color = SoftText, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
@@ -605,7 +633,7 @@ private fun ProfilePage(
             subtitle = "Version 1.0.0 • Application sans compte",
             onClick = { showAbout = true }
         )
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(20.dp))
         Text(
             "NovaWall • Des fonds d’écran à ton image",
             color = SoftText, fontSize = 10.sp,
@@ -700,6 +728,7 @@ private fun WallpaperDetail(
     isFavorite: Boolean,
     onFavorite: () -> Unit,
     onRelated: (WallpaperItem) -> Unit,
+    onToggleFavorite: () -> Unit,
     onDownload: () -> Boolean,
     onFreeAction: (WallpaperItem) -> Unit,
     isPremiumSubscriber: Boolean,
@@ -710,7 +739,7 @@ private fun WallpaperDetail(
     val scope = rememberCoroutineScope()
     var applying by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Night)) {
-        Box(Modifier.fillMaxWidth().height(270.dp)) {
+        Box(Modifier.fillMaxWidth().height(390.dp)) {
             AsyncImage(
                 model = ImageRequest.Builder(context).data(highResolutionUrl(wallpaper.imageUrl, 1400))
                     .crossfade(true).build(),
@@ -722,7 +751,7 @@ private fun WallpaperDetail(
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).padding(10.dp).background(Color(0x88000000), CircleShape)) {
                 Icon(Icons.Default.ArrowBack, null, tint = Color.White)
             }
-            IconButton(onClick = onFavorite, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Color(0x88000000), CircleShape)) {
+            IconButton(onClick = onToggleFavorite, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Color(0x88000000), CircleShape)) {
                 Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (isFavorite) Pink else Color.White)
             }
         }
@@ -781,18 +810,14 @@ private fun WallpaperDetail(
                 Text("Télécharger", fontSize = 11.sp, maxLines = 1)
             }
         }
-        Text(
-            "Dans le même style",
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 7.dp)
-        )
-        if (related.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Text("D'autres fonds arrivent bientôt", color = SoftText, modifier = Modifier.padding(18.dp))
-            }
-        } else {
+        if (related.isNotEmpty()) {
+            Text(
+                "Dans le même style",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 7.dp)
+            )
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -804,9 +829,9 @@ private fun WallpaperDetail(
                     AsyncImage(
                         model = ImageRequest.Builder(context).data(highResolutionUrl(item.imageUrl, 1200)).crossfade(true).build(),
                         contentDescription = item.title,
-                        modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(15.dp))
-                            .background(Panel).clickable { onRelated(item) },
-                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(15.dp))
+                            .background(Color.Black).clickable { onRelated(item) },
+                        contentScale = ContentScale.Fit,
                         error = painterResource(R.drawable.novawall_logo),
                         placeholder = painterResource(R.drawable.novawall_logo)
                     )
