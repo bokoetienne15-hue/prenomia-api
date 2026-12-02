@@ -93,23 +93,31 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
         setContent {
-            // Laisser Android afficher le premier écran avant de démarrer le SDK publicitaire.
+            // Afficher le logo pendant environ 2 secondes, puis ouvrir directement l'accueil.
+            var showLaunchScreen by remember { mutableStateOf(true) }
             LaunchedEffect(Unit) {
                 androidx.compose.runtime.withFrameNanos { }
                 com.google.android.gms.ads.MobileAds.initialize(this@MainActivity) {}
+                kotlinx.coroutines.delay(2_000)
+                showLaunchScreen = false
             }
-            var showWelcome by remember {
-                mutableStateOf(!getSharedPreferences("novawall", MODE_PRIVATE).getBoolean("welcome_seen", false))
-            }
-            if (showWelcome) {
-                WelcomeScreen(onStart = {
-                    getSharedPreferences("novawall", MODE_PRIVATE).edit().putBoolean("welcome_seen", true).apply()
-                    showWelcome = false
-                })
+            if (showLaunchScreen) {
+                NovaWallLaunchScreen()
             } else {
                 NovaWallApp()
             }
         }
+    }
+}
+
+@Composable
+private fun NovaWallLaunchScreen() {
+    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(R.drawable.novawall_logo),
+            contentDescription = "NovaWall",
+            modifier = Modifier.size(144.dp)
+        )
     }
 }
 
