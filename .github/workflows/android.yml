@@ -1,4 +1,5 @@
 name: NovaWall Android APK and AAB
+# Rebuild with the clean official NovaWall logo asset
 
 on:
   push:
