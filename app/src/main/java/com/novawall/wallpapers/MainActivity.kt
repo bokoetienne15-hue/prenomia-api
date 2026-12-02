@@ -1,7 +1,10 @@
 package com.novawall.wallpapers
 
+import android.app.DownloadManager
 import android.app.WallpaperManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -52,6 +55,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private val Night = Color(0xFF05060D)
 private val Panel = Color(0xFF151722)
@@ -65,6 +71,8 @@ data class WallpaperItem(
     val imageUrl: String,
     val premium: Boolean = true
 )
+
+private fun highResolutionUrl(url: String, width: Int = 3840): String = url.substringBefore("?") + "?auto=format&fit=max&w=$width&q=100"
 
 private val wallpapers = listOf(
     WallpaperItem("Forêt émeraude", "Nature", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&q=90"),
@@ -144,6 +152,10 @@ private fun NovaWallApp() {
             addAll(prefs.getStringSet("favorites", emptySet())?.toList() ?: emptyList())
         }
     }
+    val todayKey = remember { SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()) }
+    var downloadsToday by remember {
+        mutableIntStateOf(if (prefs.getString("download_day", "") == todayKey) prefs.getInt("downloads_today", 0) else 0)
+    }
     fun saveFavorites() {
         prefs.edit().putStringSet("favorites", favorites.toSet()).apply()
     }
@@ -169,6 +181,33 @@ private fun NovaWallApp() {
                         saveFavorites()
                     },
                     onRelated = { selected = it },
+                    downloadsToday = downloadsToday,
+                    onDownload = {
+                        if (downloadsToday >= 5) {
+                            Toast.makeText(context, "Limite gratuite atteinte : 5 téléchargements par jour.", Toast.LENGTH_LONG).show()
+                            false
+                        } else {
+                            val result = runCatching {
+                                val fileName = "NovaWall_${current.category}_${System.currentTimeMillis()}.jpg".replace(Regex("[^A-Za-z0-9_.-]"), "_")
+                                val request = DownloadManager.Request(Uri.parse(highResolutionUrl(current.imageUrl)))
+                                    .setTitle("Téléchargement NovaWall")
+                                    .setDescription(current.title)
+                                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "NovaWall/$fileName")
+                                val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
+                                manager.enqueue(request)
+                            }
+                            if (result.isSuccess) {
+                                downloadsToday += 1
+                                prefs.edit().putString("download_day", todayKey).putInt("downloads_today", downloadsToday).apply()
+                                Toast.makeText(context, "Téléchargement lancé ($downloadsToday/5).", Toast.LENGTH_SHORT).show()
+                                true
+                            } else {
+                                Toast.makeText(context, "Téléchargement impossible. Réessaie.", Toast.LENGTH_LONG).show()
+                                false
+                            }
+                        }
+                    },
                     onBack = { selected = null }
                 )
             } else {
@@ -304,17 +343,17 @@ private fun PremiumPage(onBack: () -> Unit) {
         Spacer(Modifier.height(18.dp))
         PlanCard(
             title = "Gratuit", price = "0 FCFA",
-            features = listOf("Publicités affichées", "Téléchargements limités", "Accès aux fonds gratuits"),
+            features = listOf("Publicités affichées", "5 téléchargements par jour", "Définition de fond illimitée", "Accès aux fonds gratuits"),
             premium = false
         )
         Spacer(Modifier.height(14.dp))
         PlanCard(
-            title = "Premium", price = "Tarif bientôt disponible",
-            features = listOf("Aucune publicité", "Téléchargements illimités", "Accès aux fonds Premium"),
+            title = "Premium", price = "$1.99 / mois",
+            features = listOf("Aucune publicité", "Téléchargements illimités", "Définition de fonds illimitée", "Accès aux fonds Premium"),
             premium = true
         )
         Spacer(Modifier.height(14.dp))
-        Text("L’achat Premium sera activé prochainement.", color = SoftText, fontSize = 11.sp)
+        Text("1,99 $ par mois. L’activation du paiement sera ajoutée séparément.", color = SoftText, fontSize = 11.sp)
     }
 }
 
@@ -430,16 +469,19 @@ private fun WallpaperDetail(
     isFavorite: Boolean,
     onFavorite: () -> Unit,
     onRelated: (WallpaperItem) -> Unit,
+    downloadsToday: Int,
+    onDownload: () -> Boolean,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var applying by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Night)) {
-        Box(Modifier.fillMaxWidth().weight(1f)) {
+        Box(Modifier.fillMaxWidth().height(250.dp)) {
             AsyncImage(
-                model = ImageRequest.Builder(context).data(wallpaper.imageUrl).crossfade(true).build(),
-                contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+                model = ImageRequest.Builder(context).data(highResolutionUrl(wallpaper.imageUrl))
+                    .crossfade(true).build(),
+                contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit
             )
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).padding(10.dp).background(Color(0x88000000), CircleShape)) {
                 Icon(Icons.Default.ArrowBack, null, tint = Color.White)
@@ -448,19 +490,11 @@ private fun WallpaperDetail(
                 Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (isFavorite) Pink else Color.White)
             }
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 9.dp)) {
-            Text("Dans le même style", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Spacer(Modifier.height(7.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                items(related) { item ->
-                    AsyncImage(
-                        model = item.imageUrl, contentDescription = null,
-                        modifier = Modifier.size(width = 82.dp, height = 96.dp).clip(RoundedCornerShape(13.dp))
-                            .clickable { onRelated(item) }, contentScale = ContentScale.Crop
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Button(
                 onClick = {
                     if (!applying) {
@@ -468,7 +502,8 @@ private fun WallpaperDetail(
                         scope.launch {
                             val result = runCatching {
                                 withContext(Dispatchers.IO) {
-                                    val bitmap = URL(wallpaper.imageUrl).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
+                                    val bitmap = URL(highResolutionUrl(wallpaper.imageUrl)).openStream()
+                                        .use { android.graphics.BitmapFactory.decodeStream(it) }
                                     requireNotNull(bitmap) { "Image impossible à charger" }
                                     WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
                                 }
@@ -478,12 +513,55 @@ private fun WallpaperDetail(
                         }
                     }
                 },
-                enabled = !applying, modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                enabled = !applying,
+                modifier = Modifier.weight(1.2f).height(45.dp),
+                shape = RoundedCornerShape(13.dp),
+                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 5.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Accent)
             ) {
-                if (applying) CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
-                else Text("Définir comme fond d’écran", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                if (applying) CircularProgressIndicator(Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
+                else Text("Définir comme fond", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = { onDownload() },
+                modifier = Modifier.weight(1f).height(45.dp),
+                shape = RoundedCornerShape(13.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 5.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+            ) {
+                Icon(Icons.Default.Download, null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Télécharger $downloadsToday/5", fontSize = 11.sp, maxLines = 1)
+            }
+        }
+        Text(
+            "Dans le même style",
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 7.dp)
+        )
+        if (related.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Text("D'autres fonds arrivent bientôt", color = SoftText, modifier = Modifier.padding(18.dp))
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(related) { item ->
+                    AsyncImage(
+                        model = ImageRequest.Builder(context).data(highResolutionUrl(item.imageUrl, 1600)).crossfade(true).build(),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(15.dp))
+                            .clickable { onRelated(item) },
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
         }
     }
