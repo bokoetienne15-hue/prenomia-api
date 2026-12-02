@@ -1,8 +1,10 @@
-name: Android build
+name: NovaWall Android build
 
 on:
   push:
-    branches: [main]
+    branches: [ "feature/novawall-android" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
@@ -18,41 +20,17 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - name: Prepare transparent logo for Android resources
-        run: |
-          python -m pip install --quiet Pillow
-          python - <<'PY'
-          from PIL import Image, ImageFile
-          from pathlib import Path
-          ImageFile.LOAD_TRUNCATED_IMAGES = True
-          source = Path('app/src/main/res/drawable-nodpi/forgix_logo.png')
-          image = Image.open(source).convert('RGBA')
-          alpha = image.getchannel('A')
-          bounds = alpha.getbbox()
-          if bounds:
-              image = image.crop(bounds)
-          image.thumbnail((448, 448), Image.Resampling.LANCZOS)
-          canvas = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
-          canvas.alpha_composite(image, ((512-image.width)//2, (512-image.height)//2))
-          canvas.save(source.with_suffix('.webp'), 'WEBP', lossless=True, method=6)
-          source.unlink()
-          print('Logo converted to transparent 512x512 lossless WebP')
-          PY
-      - name: Build debug APK and release AAB
-        run: |
-          gradle --no-daemon assembleDebug
-          gradle --no-daemon bundleRelease
-      - name: Upload Android outputs
+          gradle-version: "8.9"
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: forgix-android-build
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/bundle/release/*.aab
+          name: NovaWall-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
