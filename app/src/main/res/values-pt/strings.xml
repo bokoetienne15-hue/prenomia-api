@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ForGIX</string>
+    <string name="app_name">NovaWall - Papéis de parede 4K</string>
     <string name="welcome_title">O que queres criar hoje?</string>
     <string name="welcome_subtitle">Transforma a tua ideia num projeto real. Aplicações Android, jogos e muito mais.</string>
     <string name="suggestions_heading">Para começar</string>
@@ -29,4 +29,7 @@
     <string name="speech_prompt">Dita a tua mensagem</string>
     <string name="file_selected">Ficheiro selecionado</string>
     <string name="remove_file">Remover</string>
+    <string name="welcome_tagline">Papéis de parede 4K que brilham</string>
+    <string name="welcome_start">Começar</string>
+    <string name="welcome_signature">by Etienne Melano</string>
 </resources>
