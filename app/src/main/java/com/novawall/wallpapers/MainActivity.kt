@@ -437,7 +437,7 @@ private fun PremiumCompareRow(label: String, free: String, premium: String, prem
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Favorite, null, tint = Color(0xFF8BE0B0), modifier = Modifier.size(13.dp))
+                Text("✓", color = Color(0xFF8BE0B0), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 Spacer(Modifier.width(4.dp))
                 Text(premium, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
