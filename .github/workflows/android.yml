@@ -25,12 +25,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Restore exact NovaWall logo
+      - name: Prepare official NovaWall launcher logo
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
-          base64 --ignore-garbage --decode app/src/main/assets/novawall-logo.jpg.b64 > app/src/main/res/drawable-nodpi/nova_logo.jpg || true
           test -s app/src/main/res/drawable-nodpi/nova_logo.jpg
-          printf '\377\331' >> app/src/main/res/drawable-nodpi/nova_logo.jpg
           file app/src/main/res/drawable-nodpi/nova_logo.jpg
           python3 -m pip install --quiet Pillow
           python3 - <<'PY'
@@ -38,10 +36,11 @@ jobs:
           source = "app/src/main/res/drawable-nodpi/nova_logo.jpg"
           target = "app/src/main/res/drawable-nodpi/forgix_logo.png"
           with Image.open(source) as image:
+              image.load()
               image.convert("RGBA").save(target, format="PNG", optimize=True)
           with Image.open(target) as check:
               check.verify()
-          print("NovaWall official logo converted to a valid Android launcher PNG.")
+          print("Official NovaWall logo restored and validated for Android launcher.")
           PY
       - name: Build installable debug APK and release AAB
         run: |
