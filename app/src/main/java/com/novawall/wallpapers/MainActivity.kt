@@ -570,9 +570,12 @@ private fun WallpaperDetail(
     Column(Modifier.fillMaxSize().background(Night)) {
         Box(Modifier.fillMaxWidth().height(250.dp)) {
             AsyncImage(
-                model = ImageRequest.Builder(context).data(highResolutionUrl(wallpaper.imageUrl))
+                model = ImageRequest.Builder(context).data(highResolutionUrl(wallpaper.imageUrl, 1400))
                     .crossfade(true).build(),
-                contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit
+                contentDescription = wallpaper.title, modifier = Modifier.fillMaxSize().background(Panel),
+                contentScale = ContentScale.Fit,
+                error = painterResource(R.drawable.novawall_logo),
+                placeholder = painterResource(R.drawable.novawall_logo)
             )
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).padding(10.dp).background(Color(0x88000000), CircleShape)) {
                 Icon(Icons.Default.ArrowBack, null, tint = Color.White)
@@ -639,18 +642,20 @@ private fun WallpaperDetail(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(related) { item ->
                     AsyncImage(
-                        model = ImageRequest.Builder(context).data(highResolutionUrl(item.imageUrl, 1600)).crossfade(true).build(),
-                        contentDescription = null,
+                        model = ImageRequest.Builder(context).data(highResolutionUrl(item.imageUrl, 1200)).crossfade(true).build(),
+                        contentDescription = item.title,
                         modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(15.dp))
-                            .clickable { onRelated(item) },
-                        contentScale = ContentScale.Crop
+                            .background(Panel).clickable { onRelated(item) },
+                        contentScale = ContentScale.Crop,
+                        error = painterResource(R.drawable.novawall_logo),
+                        placeholder = painterResource(R.drawable.novawall_logo)
                     )
                 }
             }
