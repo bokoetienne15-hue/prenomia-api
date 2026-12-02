@@ -29,6 +29,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -92,87 +93,46 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun WelcomeScreen(onStart: () -> Unit) {
     MaterialTheme(colorScheme = darkColorScheme(
-        background = Color(0xFF030208),
-        surface = Color(0xFF12091D),
+        background = Color.Black,
+        surface = Color(0xFF12121A),
         primary = Color(0xFF8C38F5),
         onBackground = Color.White,
         onSurface = Color.White
     )) {
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF080611), Color(0xFF10051C), Color(0xFF030207))
-                )
-            )
-        ) {
-            val logoSize = minOf(maxWidth * 0.78f, maxHeight * 0.32f, 310.dp)
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.radialGradient(
-                        colors = listOf(Color(0x664B35B9), Color(0x33201858), Color.Transparent),
-                        radius = maxWidth.value * 1.25f
-                    )
-                )
+        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+            Image(
+                painter = painterResource(R.drawable.novawall_logo),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth(0.94f).aspectRatio(1f)
+                    .graphicsLayer { alpha = 0.13f },
+                contentScale = ContentScale.Fit
             )
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 26.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 30.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Spacer(Modifier.weight(0.55f))
                 Image(
-                    painter = painterResource(R.drawable.nova_logo),
-                    contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.size(logoSize),
+                    painter = painterResource(R.drawable.novawall_logo),
+                    contentDescription = "NovaWall",
+                    modifier = Modifier.size(118.dp),
                     contentScale = ContentScale.Fit
                 )
-                Spacer(Modifier.height(24.dp))
-                Text(
-                    text = "NovaWall",
-                    fontSize = 54.sp,
-                    lineHeight = 60.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    letterSpacing = (-1.8).sp
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.welcome_tagline),
-                    fontSize = 18.sp,
-                    lineHeight = 26.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFFF0B9F3),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-                Spacer(Modifier.weight(0.72f))
+                Spacer(Modifier.height(22.dp))
+                Text("NovaWall", fontSize = 34.sp, fontWeight = FontWeight.Bold,
+                    color = Color.White, letterSpacing = (-1).sp)
+                Spacer(Modifier.height(42.dp))
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(72.dp)
+                    modifier = Modifier.fillMaxWidth().height(58.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFF236BFF), Color(0xFF783BFA), Color(0xFFE52CA8))
-                            )
-                        )
+                        .background(Brush.horizontalGradient(
+                            listOf(Color(0xFF236BFF), Color(0xFF783BFA), Color(0xFFE52CA8))
+                        ))
                         .clickable(onClick = onStart),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = stringResource(R.string.welcome_start),
-                        fontSize = 23.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                    Text("Commencer", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
-                Spacer(Modifier.weight(0.35f))
-                Text(
-                    text = stringResource(R.string.welcome_signature),
-                    fontFamily = FontFamily.Serif,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFFE4B4F2),
-                    letterSpacing = 1.4.sp
-                )
-                Spacer(Modifier.height(12.dp))
             }
         }
     }
