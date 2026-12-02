@@ -1,4 +1,4 @@
-name: NovaWall Android build
+name: NovaWall Android APK and AAB
 
 on:
   push:
@@ -30,12 +30,19 @@ jobs:
           mkdir -p app/src/main/res/drawable-nodpi
           base64 --decode app/src/main/assets/novawall-logo.jpg.b64 > app/src/main/res/drawable-nodpi/nova_logo.jpg
           file app/src/main/res/drawable-nodpi/nova_logo.jpg
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Build installable debug APK and release AAB
+        run: gradle --no-daemon assembleDebug bundleRelease
+      - name: Prepare APK and AAB package
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/NovaWall-debug.apk
+          cp app/build/outputs/bundle/release/app-release.aab release/NovaWall-release.aab
+          cd release
+          zip -q -r ../NovaWall-APK-AAB.zip .
+      - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: NovaWall-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NovaWall-APK-AAB
+          path: NovaWall-APK-AAB.zip
           if-no-files-found: error
           retention-days: 14
