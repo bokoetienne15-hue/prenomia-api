@@ -141,7 +141,6 @@ private fun NovaWallApp() {
     var category by remember { mutableStateOf("Tous") }
     var search by remember { mutableStateOf("") }
     var tab by remember { mutableStateOf("Accueil") }
-    var premiumInfo by remember { mutableStateOf(false) }
     val favorites = remember {
         mutableStateListOf<String>().apply {
             addAll(prefs.getStringSet("favorites", emptySet())?.toList() ?: emptyList())
@@ -154,174 +153,229 @@ private fun NovaWallApp() {
     fun saveFavorites() {
         prefs.edit().putStringSet("favorites", favorites.toSet()).apply()
     }
-
     val categories = listOf("Tous", "Anime", "Luxe", "Gaming", "Nature", "AMOLED", "Football", "Amour", "Espace")
-    val filtered = wallpapers.filter {
+    val homeWallpapers = wallpapers.filter {
         (category == "Tous" || it.category == category) &&
-            (it.title.contains(search, true) || it.category.contains(search, true)) &&
-            (tab != "Favoris" || favorites.contains(it.imageUrl))
+            (it.title.contains(search, true) || it.category.contains(search, true))
     }
+    val favoriteWallpapers = wallpapers.filter { favorites.contains(it.imageUrl) }
 
     MaterialTheme(colorScheme = darkColorScheme(background = Night, surface = Panel, primary = Accent)) {
         Surface(Modifier.fillMaxSize(), color = Night) {
-            if (selected != null) {
-                val current = selected!!
-                WallpaperDetail(
-                    wallpaper = current,
-                    related = wallpapers.filter { it.category == current.category && it.imageUrl != current.imageUrl },
-                    isFavorite = favorites.contains(current.imageUrl),
-                    onFavorite = {
-                        if (favorites.contains(current.imageUrl)) favorites.remove(current.imageUrl)
-                        else favorites.add(current.imageUrl)
-                        saveFavorites()
-                    },
-                    onRelated = { selected = it },
-                    downloadsToday = downloadsToday,
-                    onDownload = {
-                        val dayAtTap = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
-                        if (prefs.getString("download_day", "") != dayAtTap) {
-                            downloadsToday = 0
-                            prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", 0).apply()
-                        }
-                        if (downloadsToday >= 5) {
-                            Toast.makeText(context, "Limite gratuite atteinte : 5 téléchargements par jour.", Toast.LENGTH_LONG).show()
-                            false
-                        } else {
-                            val result = runCatching {
-                                val fileName = "NovaWall_${current.category}_${System.currentTimeMillis()}.jpg".replace(Regex("[^A-Za-z0-9_.-]"), "_")
-                                val request = DownloadManager.Request(Uri.parse(highResolutionUrl(current.imageUrl)))
-                                    .setTitle("Téléchargement NovaWall")
-                                    .setDescription(current.title)
-                                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "NovaWall/$fileName")
-                                val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
-                                manager.enqueue(request)
+            Column(Modifier.fillMaxSize()) {
+                if (selected != null) {
+                    val current = selected!!
+                    WallpaperDetail(
+                        wallpaper = current,
+                        related = wallpapers.filter { it.category == current.category && it.imageUrl != current.imageUrl },
+                        isFavorite = favorites.contains(current.imageUrl),
+                        onFavorite = {
+                            if (favorites.contains(current.imageUrl)) favorites.remove(current.imageUrl)
+                            else favorites.add(current.imageUrl)
+                            saveFavorites()
+                        },
+                        onRelated = { selected = it },
+                        downloadsToday = downloadsToday,
+                        onDownload = {
+                            val dayAtTap = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                            if (prefs.getString("download_day", "") != dayAtTap) {
+                                downloadsToday = 0
+                                prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", 0).apply()
                             }
-                            if (result.isSuccess) {
-                                downloadsToday += 1
-                                prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", downloadsToday).apply()
-                                Toast.makeText(context, "Téléchargement lancé ($downloadsToday/5).", Toast.LENGTH_SHORT).show()
-                                true
-                            } else {
-                                Toast.makeText(context, "Téléchargement impossible. Réessaie.", Toast.LENGTH_LONG).show()
+                            if (downloadsToday >= 5) {
+                                Toast.makeText(context, "Limite gratuite atteinte : 5 téléchargements par jour.", Toast.LENGTH_LONG).show()
                                 false
+                            } else {
+                                val result = runCatching {
+                                    val fileName = "NovaWall_${current.category}_${System.currentTimeMillis()}.jpg".replace(Regex("[^A-Za-z0-9_.-]"), "_")
+                                    val request = DownloadManager.Request(Uri.parse(highResolutionUrl(current.imageUrl, 1600)))
+                                        .setTitle("Téléchargement NovaWall")
+                                        .setDescription(current.title)
+                                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                        .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "NovaWall/$fileName")
+                                    val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager
+                                    manager.enqueue(request)
+                                }
+                                if (result.isSuccess) {
+                                    downloadsToday += 1
+                                    prefs.edit().putString("download_day", dayAtTap).putInt("downloads_today", downloadsToday).apply()
+                                    Toast.makeText(context, "Téléchargement lancé ($downloadsToday/5).", Toast.LENGTH_SHORT).show()
+                                    true
+                                } else {
+                                    Toast.makeText(context, "Téléchargement impossible. Réessaie.", Toast.LENGTH_LONG).show()
+                                    false
+                                }
                             }
-                        }
-                    },
-                    onBack = { selected = null }
-                )
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            Image(painterResource(R.drawable.novawall_logo), "NovaWall", Modifier.size(44.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text("NovaWall", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                            IconButton(onClick = { tab = "Profil" }) {
-                                Icon(Icons.Default.Person, contentDescription = "Profil", tint = Accent, modifier = Modifier.size(28.dp))
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedTextField(
-                                value = search, onValueChange = { search = it },
-                                modifier = Modifier.weight(1.55f).height(52.dp),
-                                placeholder = { Text("Rechercher un fond 4K", color = SoftText, fontSize = 11.sp, maxLines = 1) },
-                                leadingIcon = { Icon(Icons.Default.Search, null, tint = SoftText, modifier = Modifier.size(19.dp)) },
-                                singleLine = true, shape = RoundedCornerShape(15.dp),
-                                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = Color(0xFF303340), focusedBorderColor = Accent,
-                                    unfocusedContainerColor = Color(0xFF10121B), focusedContainerColor = Color(0xFF10121B),
-                                    unfocusedTextColor = Color.White, focusedTextColor = Color.White
-                                )
-                            )
-                            Row(
-                                Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(Brush.horizontalGradient(listOf(Color(0xFF1464D9), Color(0xFF753DE2), Pink)))
-                                    .clickable { tab = "Premium" }.padding(horizontal = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFE08A), modifier = Modifier.size(17.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text("Premium", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            }
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(end = 3.dp)) {
-                            items(categories) { item ->
-                                FilterChip(
-                                    selected = category == item, onClick = { category = item; tab = "Accueil" },
-                                    label = { Text(item, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = Accent, selectedLabelColor = Color.White,
-                                        containerColor = Panel, labelColor = Color.White
-                                    ), border = null
-                                )
-                            }
-                        }
-                    }
-
+                        },
+                        onBack = { selected = null }
+                    )
+                } else {
                     when (tab) {
-                        "Premium" -> PremiumPage(onBack = { tab = "Accueil" })
-                        "Profil" -> ProfilePage(favoriteCount = favorites.size, onFavorites = { tab = "Favoris" })
-                        else -> {
-                            if (tab == "Favoris") {
-                                Text("Mes favoris", modifier = Modifier.padding(start = 18.dp, top = 8.dp), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                            }
-                            LazyVerticalGrid(
-                                columns = GridCells.Fixed(2),
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 9.dp, bottom = 10.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(13.dp)
-                            ) {
-                                items(filtered) { wallpaper ->
-                                    Box(
-                                        Modifier.fillMaxWidth().height(276.dp).clip(RoundedCornerShape(22.dp))
-                                            .clickable { selected = wallpaper }
-                                    ) {
-                                        AsyncImage(
-                                            model = wallpaper.imageUrl, contentDescription = null,
-                                            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+                        "Accueil" -> {
+                            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                    Image(painterResource(R.drawable.novawall_logo), "NovaWall", Modifier.size(44.dp))
+                                    Spacer(Modifier.width(10.dp))
+                                    Text("NovaWall", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                                    IconButton(onClick = { tab = "Profil" }) {
+                                        Icon(Icons.Default.Person, contentDescription = "Profil", tint = Accent, modifier = Modifier.size(28.dp))
+                                    }
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = search, onValueChange = { search = it },
+                                        modifier = Modifier.weight(1.55f).height(54.dp),
+                                        placeholder = { Text("Rechercher un fond 4K", color = SoftText, fontSize = 11.sp, maxLines = 1) },
+                                        leadingIcon = { Icon(Icons.Default.Search, null, tint = SoftText, modifier = Modifier.size(19.dp)) },
+                                        singleLine = true, shape = CircleShape,
+                                        textStyle = LocalTextStyle.current.copy(fontSize = 12.sp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            unfocusedBorderColor = Color(0xFF303340), focusedBorderColor = Accent,
+                                            unfocusedContainerColor = Color(0xFF10121B), focusedContainerColor = Color(0xFF10121B),
+                                            unfocusedTextColor = Color.White, focusedTextColor = Color.White
                                         )
-                                        if (wallpaper.premium) {
-                                            Column(
-                                                Modifier.align(Alignment.TopEnd).padding(7.dp).clip(RoundedCornerShape(11.dp))
-                                                    .background(Color(0xCC17131C)).padding(horizontal = 6.dp, vertical = 3.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally
-                                            ) {
-                                                Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFD76B), modifier = Modifier.size(16.dp))
-                                                Text("Premium", color = Color(0xFFFFD76B), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                            }
-                                        }
-                                        IconButton(
-                                            onClick = { selected = wallpaper },
-                                            modifier = Modifier.align(Alignment.BottomEnd).padding(7.dp).size(35.dp)
-                                                .background(Color(0x990A0B12), CircleShape)
-                                        ) { Icon(Icons.Default.Download, "Voir le fond", tint = Color.White, modifier = Modifier.size(19.dp)) }
+                                    )
+                                    Row(
+                                        Modifier.weight(1f).height(50.dp).clip(CircleShape)
+                                            .background(Brush.horizontalGradient(listOf(Color(0xFF1464D9), Color(0xFF753DE2), Pink)))
+                                            .clickable { tab = "Premium" }.padding(horizontal = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFE08A), modifier = Modifier.size(17.dp))
+                                        Spacer(Modifier.width(5.dp))
+                                        Text("Premium", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                     }
                                 }
-                                if (filtered.isEmpty()) {
-                                    item {
-                                        Text(if (tab == "Favoris") "Aucun favori pour le moment" else "Aucun fond trouvé", color = SoftText)
+                                Spacer(Modifier.height(10.dp))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(end = 3.dp)) {
+                                    items(categories) { item ->
+                                        FilterChip(
+                                            selected = category == item, onClick = { category = item },
+                                            label = { Text(item, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                                            shape = CircleShape,
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = Accent, selectedLabelColor = Color.White,
+                                                containerColor = Panel, labelColor = Color.White
+                                            ), border = null
+                                        )
                                     }
                                 }
                             }
+                            WallpaperGrid(
+                                items = homeWallpapers,
+                                isFavorite = { favorites.contains(it.imageUrl) },
+                                onOpen = { selected = it },
+                                showFavoriteHeart = false,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        "Favoris" -> {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                                Text("Mes favoris", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("${favoriteWallpapers.size} fond(s) enregistré(s)", color = SoftText, fontSize = 12.sp)
+                            }
+                            WallpaperGrid(
+                                items = favoriteWallpapers,
+                                isFavorite = { true },
+                                onOpen = { selected = it },
+                                showFavoriteHeart = true,
+                                modifier = Modifier.weight(1f),
+                                emptyMessage = "Tu n’as pas encore ajouté de favoris"
+                            )
+                        }
+                        "Profil" -> {
+                            ProfilePage(
+                                favoriteCount = favorites.size,
+                                onFavorites = { tab = "Favoris" },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        "Premium" -> {
+                            PremiumPage(
+                                onUnlock = {
+                                    Toast.makeText(context, "Les achats Premium seront bientôt disponibles sur Google Play.", Toast.LENGTH_LONG).show()
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
+                }
+                if (selected == null && tab == "Accueil") AdMobTestBanner()
+                BottomNavigationBar(tab = tab, onSelect = {
+                    selected = null
+                    tab = it
+                    if (it == "Accueil") { category = "Tous"; search = "" }
+                })
+            }
+        }
+    }
+}
 
-                    AdMobTestBanner()
-                    BottomNavigationBar(tab = tab, onSelect = {
-                        tab = it
-                        if (it == "Accueil") { category = "Tous"; search = "" }
-                    })
+@Composable
+private fun WallpaperGrid(
+    items: List<WallpaperItem>,
+    isFavorite: (WallpaperItem) -> Boolean,
+    onOpen: (WallpaperItem) -> Unit,
+    showFavoriteHeart: Boolean,
+    modifier: Modifier = Modifier,
+    emptyMessage: String = "Aucun fond trouvé"
+) {
+    if (items.isEmpty()) {
+        Box(modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) {
+            Text(emptyMessage, color = SoftText)
+        }
+    } else {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 9.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            items(items) { wallpaper ->
+                Box(
+                    Modifier.fillMaxWidth().height(276.dp).clip(RoundedCornerShape(22.dp))
+                        .clickable { onOpen(wallpaper) }
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(wallpaper.imageUrl).crossfade(true).build(),
+                        contentDescription = wallpaper.title,
+                        modifier = Modifier.fillMaxSize().background(Panel),
+                        contentScale = ContentScale.Crop,
+                        error = painterResource(R.drawable.novawall_logo),
+                        placeholder = painterResource(R.drawable.novawall_logo)
+                    )
+                    if (showFavoriteHeart) {
+                        Icon(
+                            Icons.Default.Favorite, contentDescription = "Dans les favoris",
+                            tint = Pink,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(9.dp)
+                                .size(28.dp).background(Color(0x990A0B12), CircleShape).padding(5.dp)
+                        )
+                    } else if (wallpaper.premium) {
+                        Column(
+                            Modifier.align(Alignment.TopEnd).padding(7.dp).clip(RoundedCornerShape(11.dp))
+                                .background(Color(0xCC17131C)).padding(horizontal = 6.dp, vertical = 3.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFD76B), modifier = Modifier.size(16.dp))
+                            Text("Premium", color = Color(0xFFFFD76B), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (!showFavoriteHeart) {
+                        IconButton(
+                            onClick = { onOpen(wallpaper) },
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(7.dp).size(35.dp)
+                                .background(Color(0x990A0B12), CircleShape)
+                        ) { Icon(Icons.Default.Download, "Voir le fond", tint = Color.White, modifier = Modifier.size(19.dp)) }
+                    }
                 }
             }
         }
@@ -329,32 +383,68 @@ private fun NovaWallApp() {
 }
 
 @Composable
-private fun PremiumPage(onBack: () -> Unit) {
+private fun PremiumPage(onUnlock: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = Color.White) }
-            Text("Choisir une formule", fontWeight = FontWeight.Bold, fontSize = 19.sp)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text("Choisis ton expérience NovaWall", color = SoftText, fontSize = 13.sp)
+        Text("Passe à NovaWall Premium", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Color.White)
+        Spacer(Modifier.height(6.dp))
+        Text("Plus de liberté, plus de beaux fonds, sans publicité.", color = SoftText, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
-        PlanCard(
-            title = "Gratuit", price = "0 FCFA",
-            features = listOf("Publicités affichées", "5 téléchargements par jour", "Définition de fond illimitée", "Accès aux fonds gratuits"),
-            premium = false
-        )
-        Spacer(Modifier.height(14.dp))
-        PlanCard(
-            title = "Premium", price = "\$1.99 / mois",
-            features = listOf("Aucune publicité", "Téléchargements illimités", "Définition de fonds illimitée", "Accès aux fonds Premium"),
-            premium = true
-        )
-        Spacer(Modifier.height(14.dp))
-        Text("1,99 $ par mois. L’activation du paiement sera ajoutée séparément.", color = SoftText, fontSize = 11.sp)
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF1B2851), Color(0xFF211A38), Panel)))
+                .padding(18.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("GRATUIT", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, modifier = Modifier.weight(1f))
+                Text("PREMIUM", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFFFFD76B))
+            }
+            Spacer(Modifier.height(12.dp))
+            PremiumCompareRow("Publicités", "Avec publicités", "Sans publicité", false)
+            PremiumCompareRow("Téléchargements", "5 par jour", "Illimités", true)
+            PremiumCompareRow("Fonds d’écran", "Sélection gratuite", "Tous les fonds", true)
+            PremiumCompareRow("Définir un fond", "Illimité", "Illimité", true)
+            Spacer(Modifier.height(17.dp))
+            Text("Premium", color = Color(0xFFFFD76B), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text("1,99 $ / mois", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(14.dp))
+            Button(
+                onClick = onUnlock,
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Accent)
+            ) {
+                Icon(Icons.Default.WorkspacePremium, null, tint = Color(0xFFFFE08A))
+                Spacer(Modifier.width(8.dp))
+                Text("Passer en Premium", fontWeight = FontWeight.Bold)
+            }
+            Text("Paiement sécurisé via Google Play (disponibilité prochaine).", color = SoftText, fontSize = 10.sp, modifier = Modifier.padding(top = 9.dp))
+        }
     }
+}
+
+@Composable
+private fun PremiumCompareRow(label: String, free: String, premium: String, premiumIncluded: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(free, color = SoftText, fontSize = 10.sp)
+        }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Favorite, null, tint = Color(0xFF8BE0B0), modifier = Modifier.size(13.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(premium, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+            if (premiumIncluded) Text("Inclus", color = Color(0xFF8BE0B0), fontSize = 9.sp)
+        }
+    }
+    Divider(color = Color.White.copy(alpha = 0.10f))
 }
 
 @Composable
@@ -382,9 +472,10 @@ private fun PlanCard(title: String, price: String, features: List<String>, premi
 }
 
 @Composable
-private fun ProfilePage(favoriteCount: Int, onFavorites: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
+private fun ProfilePage(favoriteCount: Int, onFavorites: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(18.dp)) {
         Text("Mon profil", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Tes préférences et ton expérience NovaWall", color = SoftText, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(17.dp),
@@ -394,13 +485,13 @@ private fun ProfilePage(favoriteCount: Int, onFavorites: () -> Unit) {
             Spacer(Modifier.width(13.dp))
             Column {
                 Text("Utilisateur NovaWall", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Compte local • Formule Gratuit", color = SoftText, fontSize = 12.sp)
+                Text("Sans compte • Formule Gratuit", color = SoftText, fontSize = 12.sp)
             }
         }
         Spacer(Modifier.height(13.dp))
         ProfileRow("Mes favoris", "$favoriteCount fond(s) enregistré(s)", onFavorites)
         ProfileRow("Formule actuelle", "Gratuit • Publicités activées", {})
-        ProfileRow("Préférences", "Personnalisation et expérience", {})
+        ProfileRow("Paramètres", "Préférences de l’application", {})
         ProfileRow("À propos de NovaWall", "Version 1.0.0", {})
         Spacer(Modifier.weight(1f))
         Text("NovaWall • Des fonds d’écran à ton image", color = SoftText, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
