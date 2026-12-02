@@ -163,9 +163,10 @@ private fun WelcomeScreen(onStart: () -> Unit) {
                 Spacer(Modifier.weight(0.35f))
                 Text(
                     text = stringResource(R.string.welcome_signature),
-                    fontSize = 14.sp,
-                    color = Color(0xFFD69BEA),
-                    letterSpacing = 0.2.sp
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFE4B4F2),
+                    letterSpacing = 1.8.sp
                 )
                 Spacer(Modifier.height(12.dp))
             }
